@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B5E3A">
+<script>if(/^http/.test(location.protocol))document.head.insertAdjacentHTML("beforeend",'<link rel="manifest" href="manifest.json">')</script><link rel="icon" href="icone-192.png">
+<title>rimaFreshi, prototype agricole</title>
+<meta name="description" content="Prototype rimaFreshi : reconnaître un problème du maïs, agir sans produit chimique d'abord, demander un avis.">
+<style>
+:root{--foret:#1B5E3A;--foret2:#134529;--feuille:#78B879;--fond:#F7F9F4;--jaune:#E8C65A;--encre:#26332B;--doux:#5A695F;--ligne:#DCE5DB;--menthe:#E6F1E5;--blanc:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:780;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.01em;font-weight:760}
+h3{font-size:18px;line-height:1.3;font-weight:720}
+h1:focus{outline:0}
+img{display:block;width:100%;object-fit:cover;background:var(--menthe)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.doux{color:var(--doux)}.petit{font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:12px;font-weight:700;text-align:center;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.pri{background:var(--foret);color:#fff}.pri:hover{background:var(--foret2)}
+.sec{background:#fff;box-shadow:inset 0 0 0 2px var(--foret);color:var(--foret)}.sec:hover{background:var(--menthe)}
+.jau{background:var(--jaune);color:var(--encre)}.jau:hover{background:#F0D272}
+.lien{color:var(--foret);font-weight:700;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.pill{display:inline-block;border-radius:6px;padding:3px 9px;font-size:14px;font-weight:700;background:var(--menthe);color:var(--foret2)}
+.pill.j{background:#FAEFC9;color:#5E4A0C}
+.note{background:#FAEFC9;color:#4E3E0E;border-radius:10px;padding:12px 14px;font-size:15px}
+.rang{display:flex;gap:12px;flex-wrap:wrap}.pile{display:grid;gap:14px}
+
+/* structure */
+.top{height:64px;background:#fff;border-bottom:1px solid var(--ligne);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100vw - 1180px)/2));position:sticky;top:0;z-index:10}
+.marque{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--foret);letter-spacing:-.03em}
+.marque svg{width:44px;height:44px;border-radius:11px}
+.top select{border:1px solid var(--ligne);border-radius:10px;min-height:44px;padding:0 10px;background:#fff;font-weight:650}
+.cadre{max-width:1212px;margin:auto;padding:28px 16px 60px;display:grid;grid-template-columns:212px minmax(0,1fr);gap:36px}
+nav{position:sticky;top:92px;height:max-content;display:grid;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:10px;font-weight:650;color:var(--doux);width:100%;text-align:left}
+nav button:hover{background:var(--menthe)}nav button[aria-current]{background:var(--foret);color:#fff}
+nav hr{border:0;border-top:1px solid var(--ligne);margin:10px 0;width:100%}
+main{min-width:0}.page{display:none}.page.on{display:block}
+.page .intro{margin:8px 0 22px;max-width:60ch}
+section.bloc{margin-top:36px}.bloc>h2{margin-bottom:14px}
+
+/* accueil */
+.hero{position:relative;border-radius:18px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;color:#fff;background:var(--foret2)}
+.hero img{position:absolute;inset:0;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,48,29,.94) 8%,rgba(14,48,29,.72) 48%,rgba(14,48,29,0) 88%)}
+.hero>div{position:relative;z-index:1;padding:28px;max-width:600px}
+.hero p{margin:10px 0 20px;font-size:18px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.photo{position:relative;padding:0;border-radius:14px;overflow:hidden;text-align:left;display:block;width:100%;color:#fff;background:var(--foret2)}
+.photo img{aspect-ratio:4/5;transition:transform .35s}.photo:hover img{transform:scale(1.03)}
+.photo span{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;font-weight:720;line-height:1.25;background:linear-gradient(0deg,rgba(14,48,29,.95) 30%,rgba(14,48,29,0))}
+.photo.choisi{outline:5px solid var(--jaune);outline-offset:-5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.duo img{border-radius:14px;aspect-ratio:4/3}
+.ligne{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--ligne)}
+.ligne img{width:72px;height:72px;border-radius:10px}
+
+/* scanner */
+.pas{display:flex;gap:6px;margin:0 0 18px;max-width:420px}.pas i{height:7px;flex:1;border-radius:4px;background:var(--ligne)}.pas i.ok{background:var(--feuille)}
+.depot{border:2px dashed var(--feuille);border-radius:16px;background:#fff;padding:26px 18px;text-align:center;display:grid;gap:12px;justify-items:center}
+.depot img{max-height:320px;border-radius:12px;object-fit:contain;background:none}
+.depot input{position:absolute;opacity:0;width:1px;height:1px}
+.depot input:focus-visible+label{outline:3px solid var(--encre);outline-offset:2px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+label.ch{display:grid;gap:6px;font-weight:650}label.ch input,label.ch select{border:1px solid #AEBDB0;border-radius:10px;min-height:50px;padding:0 12px;background:#fff;font-weight:400;width:100%}
+.choix4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px}.compare.un{grid-template-columns:minmax(0,440px)}
+.compare figure{position:relative}.compare img{border-radius:12px;aspect-ratio:1}.un img{aspect-ratio:4/3!important}
+.compare figcaption{position:absolute;left:8px;bottom:8px;background:#fff;border-radius:6px;padding:2px 9px;font-size:14px;font-weight:700}
+.rep{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin-top:16px}.rep .btn{min-height:66px;font-size:20px}.rep .sais{grid-column:1/-1;min-height:54px;font-size:17px}
+.aide{margin:8px 0 0}
+.ecoute{margin:12px 0 16px}
+
+/* resultat */
+.doute{max-width:440px;font-weight:700}.doute div{display:flex;gap:5px;margin-bottom:6px}.doute i{height:12px;flex:1;background:var(--ligne)}.doute i.ok{background:var(--foret)}
+.verdict{background:var(--foret2);color:#fff;border-radius:14px;padding:20px 22px;font-size:22px;line-height:1.3;font-weight:740;margin:20px 0}
+.gestes li{padding:12px 0 12px 36px;position:relative;border-top:1px solid var(--ligne)}
+.gestes li:before{content:"";position:absolute;left:4px;top:18px;width:16px;height:8px;border-left:3px solid var(--foret);border-bottom:3px solid var(--foret);transform:rotate(-45deg)}
+.etage{display:grid;grid-template-columns:220px 1fr;gap:28px;padding:24px 0;border-top:2px solid var(--foret)}
+.etage img{border-radius:12px;aspect-ratio:4/3}
+
+/* apprendre */
+.lecons{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 20px}
+.lecon{text-align:left;padding:0;display:block}.lecon img{border-radius:14px;aspect-ratio:16/10;margin-bottom:10px}.lecon:hover h3{text-decoration:underline;text-underline-offset:3px}
+.lecons .lecon:first-child{grid-column:1/-1}.lecons .lecon:first-child img{aspect-ratio:21/9}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);max-height:88vh;color:var(--encre)}dialog::backdrop{background:rgba(14,48,29,.7)}
+dialog img{aspect-ratio:16/9}dialog .int{padding:22px}
+ol.num{counter-reset:n}ol.num li{counter-increment:n;padding:12px 0 12px 40px;position:relative;border-top:1px solid var(--ligne)}ol.num li:before{content:counter(n);position:absolute;left:4px;font-weight:800;color:var(--foret);font-size:20px;line-height:1.3}
+
+/* agronome et cooperative */
+.cas{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--ligne)}.cas img{border-radius:12px;aspect-ratio:1}
+.tab{overflow-x:auto;background:#fff;border:1px solid var(--ligne);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:520px}th,td{text-align:left;padding:13px 16px;border-top:1px solid var(--ligne)}thead th{border:0;font-size:15px;color:var(--doux)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ligne);border-radius:14px;background:#fff}.chiffres div{padding:18px}.chiffres div+div{border-left:1px solid var(--ligne)}.chiffres b{display:block;font-size:34px;line-height:1.1;color:var(--foret)}
+.compte{display:grid;gap:10px;max-width:560px}.compte button{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:14px 16px;text-align:left;width:100%}.compte button:hover{border-color:var(--foret)}
+
+/* v3 : resultat et fiches */
+.val{display:inline-flex;align-items:center;gap:7px;background:#FAEFC9;color:#4E3E0E;border-radius:6px;padding:4px 10px;font-size:14px;font-weight:700}.val .ico{width:17px;height:17px}.val.ok{background:var(--menthe);color:var(--foret2)}
+.res{background:#fff;border:1px solid var(--ligne);border-radius:18px;overflow:hidden}
+.res .vues{display:grid;grid-template-columns:1fr 1fr;gap:2px}.res .vues.un{grid-template-columns:1fr}.res .vues img{aspect-ratio:4/3}.res .vues.un img{aspect-ratio:21/9}
+.res figure{position:relative}.res .vues figcaption{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:6px;padding:3px 10px;font-size:14px;font-weight:700}
+.res .corps{padding:26px 28px 28px}.res .corps h1{margin:12px 0 4px}
+.echelle{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:24px 0 6px}.echelle li{border-top:10px solid var(--ligne);padding-top:7px;font-size:15px;line-height:1.25;color:var(--doux)}.echelle li.ok{border-color:var(--foret)}.echelle li.ici{color:var(--encre);font-weight:750}
+.res .verdict{margin:0;border-radius:0;display:flex;gap:14px;align-items:center;padding:20px 28px}.res .verdict .ico{width:34px;height:34px;color:var(--jaune)}
+.col2{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+.preuves li{display:grid;grid-template-columns:1fr auto;gap:14px;padding:11px 0;border-top:1px solid var(--ligne);align-items:start}.preuves b{min-width:74px;text-align:center;border-radius:6px;padding:2px 8px;font-size:15px;background:var(--ligne)}.preuves b.oui{background:var(--foret);color:#fff}
+.quatre{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.quatre section{border-top:3px solid var(--feuille);padding:16px 0 26px}.quatre h3{font-size:20px;margin-bottom:8px}.quatre li{padding:6px 0 6px 20px;position:relative}.quatre li:before{content:"";position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--feuille)}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}.galerie button{padding:0;width:100%;display:block}.galerie img{border-radius:12px;aspect-ratio:4/3}.galerie figcaption{font-size:15px;line-height:1.35;margin-top:7px}.galerie small{display:block;color:var(--doux);font-size:14px}.galerie a,.src a{color:var(--foret)}
+.src li{padding:5px 0;font-size:15px}
+.fiches{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.avisag{border-left:6px solid var(--jaune);background:#fff;padding:14px 18px;margin:20px 0}
+/* v3 : agronome et cooperative */
+.puces{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.puces button{min-height:46px;padding:0 16px;border-radius:23px;background:#fff;box-shadow:inset 0 0 0 1px #AEBDB0;font-weight:650}.puces button[aria-pressed=true]{background:var(--foret);color:#fff;box-shadow:none}
+.poste{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.file{display:grid;gap:8px}.file button{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;text-align:left;padding:8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--ligne);width:100%}.file button[aria-current]{box-shadow:inset 0 0 0 3px var(--foret)}.file img{width:64px;height:64px;border-radius:8px}.file b{display:block;line-height:1.25}
+.dossier{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px}.dossier .compare{max-width:none}.dossier .retour{display:none}.dossier h3{margin:22px 0 8px}
+.dossier textarea{width:100%;min-height:92px;border:1px solid #AEBDB0;border-radius:10px;padding:12px;font:inherit}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 0}dt{color:var(--doux)}dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.fil li{padding:7px 0 7px 18px;border-left:3px solid var(--feuille)}
+.prio{background:var(--foret2);color:#fff;border-radius:16px;display:grid;grid-template-columns:220px 1fr;overflow:hidden;margin-bottom:24px}.prio img{height:100%;min-height:190px}.prio>div{padding:24px}.prio p{margin:8px 0 16px}
+.barres{display:grid;gap:14px}.barre{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center}.barre>span{line-height:1.25}.barre div{display:flex;align-items:center;gap:10px;border-left:1px solid #AEBDB0}.barre i{height:22px;background:var(--foret);border-radius:0 4px 4px 0;min-width:2px}.barre:hover i{background:var(--foret2)}
+.sem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:190px;border-bottom:1px solid #AEBDB0}.sem div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-weight:700}.sem i{width:min(56px,70%);background:var(--foret);border-radius:4px 4px 0 0}.semx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:14px;color:var(--doux);margin-top:6px}
+.pan{background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:22px}.pan h2{margin-bottom:16px;font-size:20px}
+/* v3 : langue */
+#bande{background:#FAEFC9;color:#4E3E0E;font-size:15px;padding:9px max(16px,calc((100vw - 1180px)/2));display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center}#bande[hidden]{display:none}#bande button{color:#4E3E0E;min-height:36px}
+@media(max-width:860px){nav [lang=rn]{font-size:11.5px;line-height:1.15}}.mots th,.mots td{padding:9px 6px;font-size:15px}
+.nv{text-decoration:underline dotted;text-underline-offset:3px}
+/* entree */
+#entree{position:fixed;inset:0;z-index:40;background:var(--foret2);color:#fff;display:flex;align-items:flex-end;overflow:auto}
+#entree[hidden]{display:none}
+#entree>img{position:absolute;inset:0;height:100%;object-position:42% 30%}
+#entree:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,48,29,.97) 22%,rgba(14,48,29,.6) 52%,rgba(14,48,29,.05) 85%)}
+#entree .int{position:relative;z-index:1;width:100%;max-width:620px;margin:0 auto;padding:24px 20px 30px}
+#entree .marque{color:#fff;margin-bottom:14px}#entree p{margin:10px 0 20px;font-size:18px}#entree .lien{color:#fff}
+.roles{display:grid;gap:10px}.roles .btn{justify-content:flex-start;width:100%}
+.toast{position:fixed;bottom:96px;left:50%;transform:translate(-50%,10px);background:var(--encre);color:#fff;padding:13px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:60;width:max-content;max-width:calc(100% - 32px)}.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--ligne);font-size:14px;color:var(--doux)}
+@media(max-width:860px){
+ .cadre{grid-template-columns:minmax(0,1fr);padding:18px 16px 110px}
+ nav{position:fixed;z-index:20;inset:auto 0 0;top:auto;background:#fff;border-top:1px solid var(--ligne);display:flex;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav button{flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;min-height:56px;justify-content:center;text-align:center;flex:1;min-width:0}
+ nav hr,nav .pro{display:none}
+ .duo,.etage{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+@media(max-width:600px){
+ .hero{margin:-18px -16px 0;border-radius:0;min-height:470px}.hero>div{padding:20px 16px 24px}
+ .choix4{grid-template-columns:1fr 1fr}.champs,.lecons{grid-template-columns:minmax(0,1fr)}
+ .trio .photo span{padding:30px 9px 10px;font-size:15px}.trio{gap:8px}
+ .lecons .lecon:first-child img{aspect-ratio:16/10}
+ .cas{grid-template-columns:88px 1fr;gap:12px}.chiffres div{padding:12px 10px}.chiffres b{font-size:27px}.chiffres span{font-size:14px;line-height:1.25;display:block}
+ .ligne{grid-template-columns:60px 1fr}.ligne img{width:60px;height:60px}.ligne>:last-child:nth-child(3){grid-column:2}
+ .btn.large{width:100%}
+}
+@media(max-width:860px){.col2,.quatre,.poste{grid-template-columns:minmax(0,1fr)}.col2{gap:26px}.poste.ouvert .file,.poste.ouvert~*,.ouvre .puces{display:none}.poste:not(.ouvert) .dossier{display:none}.dossier .retour{display:block;margin-bottom:8px}
+ body.action nav{display:none}body.action .rep{position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;max-width:none;background:#fff;border-top:1px solid var(--ligne);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}body.action .cadre{padding-bottom:190px}body.action footer{display:none}}
+@media(max-width:600px){.res{margin:-18px -16px 0;border-radius:0;border-width:0 0 1px}.res .corps{padding:20px 16px 24px}.res .vues.un img{aspect-ratio:16/10}.res .vues:not(.un) img{aspect-ratio:1}.res .verdict{padding:18px 16px;font-size:20px}.echelle li{font-size:13px;overflow-wrap:break-word;hyphens:auto}
+ .prio{grid-template-columns:1fr}.prio img{height:150px;min-height:0}.barre{grid-template-columns:1fr;gap:4px}.galerie{grid-template-columns:1fr 1fr}.dossier{padding:16px}.pan{padding:16px}.top select{font-size:16px}
+ .fiches{grid-template-columns:1fr}.fiches .photo img{aspect-ratio:16/9}.rang .btn{flex:1 1 100%}.depot .btn{width:100%}}
+/* v4 : traitement simulé */
+.trait{min-height:min(720px,calc(100vh - 190px));display:grid;justify-items:center;align-content:center;gap:16px;text-align:center;padding:12px 0}
+.trait h1{max-width:18ch}.trait .msg{min-height:1.5em;font-size:19px;font-weight:650;color:var(--foret)}.trait .msg span{animation:parait .5s ease both}
+.pousse{width:clamp(210px,34vmin,300px);height:auto;border-radius:26%;display:block}
+.pousse .f{animation:feuille 4.2s linear infinite}.pousse .f2{animation-delay:-2.8s}.pousse .f3{animation-delay:-1.4s}
+@keyframes feuille{0%,22%{opacity:0}33.33%,88.67%{opacity:1}100%{opacity:0}}
+@keyframes parait{from{opacity:0}to{opacity:1}}@keyframes avance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.jauge{width:min(420px,100%);height:10px;border-radius:5px;background:var(--ligne);overflow:hidden}.jauge i{display:block;height:100%;background:var(--foret);transform-origin:left;animation:avance linear both}
+.trait .note{max-width:460px}
+.demo{background:#FAEFC9;color:#4E3E0E;padding:14px 28px;display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.4}.demo .ico{flex:none}.demo.seul{border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.conf{max-width:460px;margin:20px 0 4px}.conf div{display:flex;gap:5px;margin:8px 0 6px}.conf i{height:12px;flex:1;border-radius:3px;background:var(--ligne)}.conf i.ok{background:var(--feuille)}
+/* v4 : sol */
+.solform{display:grid;grid-template-columns:1fr 1fr;gap:18px}.solform .err{color:#9B2C1A;font-weight:650;font-size:15px}.solform [aria-invalid=true]{border:2px solid #9B2C1A}
+.solform label.ch{align-content:start}.solform .aid{font-weight:400;font-size:14px;color:var(--doux)}
+.labo{display:grid;gap:12px;margin:12px 0 22px}.labo>div{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--ligne);padding-top:12px}
+.capteurs{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:0 0 20px}.capteurs li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--ligne);font-weight:650}
+.pill.g{background:var(--ligne);color:var(--encre)}
+.mesures{display:grid;gap:0}.mesure{display:grid;grid-template-columns:minmax(150px,1fr) 2.4fr;gap:6px 24px;padding:18px 0;border-top:1px solid var(--ligne)}.mesure b{display:block;font-size:22px;line-height:1.25;margin:2px 0 8px}
+.pbs li{display:grid;grid-template-columns:minmax(150px,1fr) 2.4fr;gap:2px 24px;padding:12px 0 12px 14px;border-left:4px solid var(--jaune);margin-top:10px;background:#fff}
+#sol-err{color:#9B2C1A;font-weight:650;margin-bottom:12px}#sol-err:empty{display:none}
+@media(max-width:600px){.solform{gap:14px}.labo>div{gap:10px}.capteurs,.mesure,.pbs li{grid-template-columns:minmax(0,1fr)}.demo{padding:14px 16px}}@media(max-width:860px){nav button{flex:1 1 auto;width:auto}}@media(max-width:480px){nav button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.6"/></symbol>
+<symbol id="i-solutions" viewBox="0 0 24 24"><path d="M12 21V11M12 13c0-5 3-8 9-8 0 6-3 8-9 8zM12 16c0-4-3-6-8-6 0 5 3 6 8 6z"/></symbol>
+<symbol id="i-learn" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></symbol>
+<symbol id="i-agronome" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7.5 10l2 2 3.5-4"/></symbol>
+<symbol id="i-coop" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M12 21V4M19 21v-7"/></symbol>
+<symbol id="i-son" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/></symbol>
+<symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.1"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="M12 3c3 3.6 4 5 4 6.6a4 4 0 0 1-8 0C8 8 9 6.6 12 3zM3 17c3-2 6-2 9 0s6 2 9 0M3 21c3-2 6-2 9 0s6 2 9 0"/></symbol>
+<symbol id="i-logo" viewBox="0 0 512 512"><image id="logo-img" href="logo.jpg" width="512" height="512"/></symbol>
+</defs></svg>
+
+<div id="entree" role="dialog" aria-modal="true" aria-label="Bienvenue"><img data-img="agricultrice" alt="Une agricultrice récolte des légumes dans son champ"><div class="int" id="entree-int"></div></div>
+
+<header class="top"><div class="marque"><svg class="ico"><use href="#i-logo"/></svg>rimaFreshi</div>
+<select id="langue" aria-label="Langue"><option value="fr">Français</option><option value="rn">Kirundi</option></select></header>
+<div id="bande" hidden><span id="bande-t"></span><button class="lien petit" data-a="traductions">Voir la liste des mots</button></div>
+<div class="cadre">
+<nav aria-label="Menu principal">
+ <button data-go="home"><svg class="ico"><use href="#i-home"/></svg><span data-t="home">Accueil</span></button>
+ <button data-go="scan"><svg class="ico"><use href="#i-scan"/></svg><span data-t="scan">Scanner</span></button>
+ <button data-go="sol"><svg class="ico"><use href="#i-sol"/></svg><span data-t="sol">Mon sol</span></button>
+ <button data-go="solutions"><svg class="ico"><use href="#i-solutions"/></svg><span data-t="solutions">Solutions</span></button>
+ <button data-go="learn"><svg class="ico"><use href="#i-learn"/></svg><span data-t="learn">Apprendre</span></button>
+ <button data-go="profile"><svg class="ico"><use href="#i-profile"/></svg><span data-t="profile">Profil</span></button>
+ <hr>
+ <button class="pro" data-go="agronome"><svg class="ico"><use href="#i-agronome"/></svg>Agronome</button>
+ <button class="pro" data-go="coop"><svg class="ico"><use href="#i-coop"/></svg>Coopérative</button>
+</nav>
+<main>
+<div class="page" id="home">
+ <div class="hero"><img data-img="champ-mais" alt="Champ de maïs au Burundi"><div><h1 tabindex="-1">Votre maïs est malade ? Regardez avant de traiter.</h1><p>Comparez votre plante à de vraies photos et sachez quoi faire en premier.</p><button class="btn jau large" data-go="scan"><svg class="ico"><use href="#i-scan"/></svg>Scanner ma plante</button></div></div>
+ <section class="bloc duo"><img data-img="fumure" alt="Tas de fumure dans un champ, Burundi"><div class="pile"><h2>Vérifier l’état de mon sol</h2><p>pH, température, humidité, azote, phosphore, potassium : entrez vos mesures et voyez ce qu’il faut surveiller.</p><div><button class="btn pri" data-go="sol"><svg class="ico"><use href="#i-sol"/></svg>Vérifier mon sol</button></div></div></section>
+ <section class="bloc"><h2>Que voyez-vous sur la feuille ?</h2><div class="trio" id="acces"></div></section>
+ <section class="bloc"><h2>Mes derniers diagnostics</h2><div id="recents"></div></section>
+ <section class="bloc duo"><img data-img="mais-haricot" alt="Haricots semés entre les pieds de maïs, Burundi"><div class="pile"><h2>Le maïs et le haricot s’entraident</h2><p>Apprenez à associer les cultures, à nourrir le sol et à repérer un problème tôt.</p><div><button class="btn sec" data-go="learn">Voir les formations</button></div></div></section>
+</div>
+<div class="page" id="scan"></div>
+<div class="page" id="analyse"></div>
+<div class="page" id="resultat"></div>
+<div class="page" id="sol"></div>
+<div class="page" id="solres"></div>
+<div class="page" id="solutions"></div>
+<div class="page" id="fiche"></div>
+<div class="page" id="learn"><h1 tabindex="-1">Apprendre à mieux cultiver</h1><p class="intro doux">Des leçons courtes, avec des gestes à essayer au champ.</p><div class="lecons" id="lecons"></div></div>
+<div class="page" id="profile"></div>
+<div class="page" id="agronome"></div>
+<div class="page" id="coop"></div>
+<footer>rimaFreshi est un prototype au nom provisoire. Aucun conseil n’est encore validé par un agronome. <button class="lien petit" data-a="credits">Crédits des photos</button></footer>
+</main></div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="textes_kirundi.js"></script>
+<script>
+/* Rempli seulement dans la version « un seul fichier » */
+const IMAGES={};
+
+/* ---------- CONTENU (à faire valider par un agronome) ---------- */
+/* poids 2 = question clé, 1 = indice. neutre : un « non » ne contredit pas. */
+const P={
+ chenille:{img:"chenille-feuille",choix:"Des trous",nom:"Chenille légionnaire d’automne",type:"C’est un insecte.",
+  verdict:"Commencez à la main. Pas de pesticide sans l’avis d’un agronome.",
+  q:[{t:"Y a-t-il des crottes, comme de la sciure humide, sur la tige ou au cœur de la plante ?",poids:2,img:"chenille-crottes"},
+     {t:"Voyez-vous une chenille ou un paquet d’œufs ?",a:"Ouvrez doucement les feuilles du cœur. Regardez aussi sous les feuilles.",poids:2,neutre:1,img:"chenille-larve"},
+     {t:"Les trous sont-ils surtout sur les jeunes feuilles du cœur ?",poids:1,img:"chenille-plante"}],
+  agir:["Écrasez à la main les œufs et les petites chenilles.","Revenez voir le champ deux fois par semaine.","Regardez 25 plants et comptez ceux qui ont des dégâts frais. Donnez ce nombre à l’agent agricole."],
+  apres:["Semez tôt et en une seule fois, sans étaler les semis.","Mélangez les cultures, par exemple maïs et haricot."],
+  bio:["Protégez les insectes utiles : évitez tout traitement inutile.","Demandez à l’agent si la méthode push-pull est possible chez vous : une plante repousse les insectes, une herbe en bordure les attire."],
+  chim:"Seulement si beaucoup de plants sont touchés et si un agronome confirme la chenille."},
+ striure:{img:"striure-feuille",choix:"Des traits clairs",nom:"Striure du maïs",type:"C’est un virus, transmis par de petits insectes sauteurs.",
+  verdict:"Aucun pesticide ne guérit une plante qui a un virus.",
+  q:[{t:"Les traits suivent-ils la longueur de la feuille ?",a:"Ils sont fins, clairs et interrompus.",poids:2,img:"striure-feuille2"},
+     {t:"Les jeunes feuilles du haut sont-elles les plus touchées ?",poids:2,img:"striure-feuille"},
+     {t:"Les plantes malades sont-elles plus petites que les voisines ?",poids:1,img:"striure-feuille3"}],
+  agir:["Gardez votre argent : ne pulvérisez pas au hasard.","Marquez les plants malades et montrez-les à l’agent agricole.","Demandez-lui s’il faut les arracher."],
+  apres:["Choisissez une semence certifiée, d’une variété qui résiste à la striure.","Semez tôt, dès le début de la saison."],
+  bio:["La meilleure protection est la variété résistante : aucun remède biologique ne guérit une plante déjà malade."],
+  chim:"Aucun produit ne soigne le virus. N’achetez rien sans l’avis d’un agronome."},
+ azote:{img:"azote-feuille2",choix:"Du jaune au milieu",nom:"Manque d’azote",type:"Ce n’est pas une maladie. La plante manque de nourriture.",
+  verdict:"Un pesticide ne sert à rien ici. Ce serait de l’argent perdu.",
+  q:[{t:"Les vieilles feuilles du bas ont-elles jauni en premier ?",poids:2,img:"azote-feuille2"},
+     {t:"Le jaune part-il de la pointe et suit-il le milieu de la feuille ?",poids:2,img:"azote-feuille"},
+     {t:"Une grande partie du champ est-elle pâle ?",a:"Reculez et regardez tout le champ.",poids:1,img:"azote-feuille2"}],
+  agir:["Vérifiez l’eau : un sol trop sec ou noyé peut aussi faire jaunir le maïs.","Enlevez les mauvaises herbes, qui prennent la nourriture du maïs.","Montrez une feuille à l’agent avant d’acheter un engrais."],
+  apres:["Alternez le maïs avec le haricot.","Faites analyser le sol si c’est possible."],
+  bio:["Apportez du compost bien mûr, jamais du fumier frais.","Laissez au sol les restes de plantes saines."],
+  chim:"Pas de pesticide. Un engrais peut aider, mais demandez d’abord à un agronome lequel et combien."}
+};
+const LECONS=[
+ {id:"observer",img:"epi",t:"Bien observer son maïs",r:"Dix minutes au champ, deux fois par semaine.",e:["Entrez dans le champ à plusieurs endroits, pas seulement au bord.","Regardez 25 plants : le cœur, le dessus et le dessous des feuilles.","Comptez les plants qui ont des dégâts frais.","Comparez avec votre dernière visite. Si le nombre monte, parlez-en à l’agent agricole."]},
+ {id:"distinguer",img:"striure-feuille",t:"Insecte, virus ou faim ?",r:"Trois problèmes du maïs, trois réponses différentes.",e:["Des trous et des crottes : cherchez une chenille.","Des traits clairs et coupés, le long de la feuille : pensez au virus de la striure.","Du jaune qui part de la pointe, sur les feuilles du bas : la plante manque peut-être d’azote.","Vous hésitez ? Ne traitez pas. Demandez un avis."]},
+ {id:"fumure",img:"fumure",t:"Nourrir le sol avec du compost",r:"Un compost bien mûr, au bon moment.",e:["Mettez en tas des restes de plantes saines et du fumier.","Gardez le tas humide, mais pas noyé, et retournez-le.","Attendez qu’il soit sombre, qu’il s’émiette et qu’il sente la terre.","Apportez-le avant ou pendant le semis. N’utilisez pas de fumier frais au contact des jeunes plants."]},
+ {id:"associer",img:"mais-haricot",t:"Associer le maïs et le haricot",r:"Couvrir le sol et varier les cultures.",e:["Choisissez une variété de haricot adaptée à votre colline.","Semez-la entre les rangs de maïs, en laissant de la lumière.","Gardez le sol couvert pour limiter l’érosion.","À la saison suivante, changez les cultures de place."]},
+ {id:"pesticide",img:"cultivatrice",t:"Avant tout pesticide",r:"Cinq vérifications qui protègent votre santé et votre argent.",e:["Le problème est-il confirmé par un agronome ?","Les gestes sans produit ont-ils été essayés ?","Le produit est-il autorisé au Burundi pour cette culture ?","Avez-vous les protections demandées par l’étiquette ?","Connaissez-vous le délai à respecter avant la récolte ?"]}
+];
+/* FICHES : même règle, à faire valider */
+const FICHES={
+ chenille:{genre:"Insecte",
+  symptomes:["Petites taches transparentes sur les jeunes feuilles.","Trous irréguliers, parfois alignés.","Crottes humides, comme de la sciure, au cœur de la plante.","Chenille avec un Y clair à l’envers sur la tête."],
+  causes:["Un papillon de nuit pond ses œufs en paquet sur la plante.","Les chenilles mangent les feuilles, puis se cachent au cœur du maïs."],
+  risques:["Semis tardif : des études au Sud-Kivu et en Zambie y trouvent plus d’attaques ou de pontes.","Semis étalés entre voisins : la chenille trouve toujours du jeune maïs.","Champ rarement visité : l’attaque est vue trop tard."],
+  prevention:["Semer tôt et en même temps que les voisins.","Visiter le champ deux fois par semaine.","Associer d’autres cultures. L’effet varie selon les études : à essayer avec un agent."],
+  confondre:"Les foreurs de tige font aussi des trous et des crottes. Cherchez la chenille et montrez-la.",
+  photos:["chenille-feuille","chenille-feuille2","chenille-crottes","chenille-larve","chenille-plante"],
+  sources:[["Semis tardif au Sud-Kivu, 2024","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11611118/"],["Lutte intégrée, guide FAO","https://www.fao.org/3/cb3890en/cb3890en.pdf"],["Fiche FAO en français","https://www.fao.org/3/a-i7839f.pdf"]]},
+ striure:{genre:"Virus",
+  symptomes:["D’abord de petits points pâles sur les plus jeunes feuilles.","Ensuite des traits clairs et coupés, le long de la feuille.","Plante plus petite que ses voisines.","Épis mal remplis."],
+  causes:["Le virus de la striure du maïs.","De petits insectes sauteurs, les cicadelles, le portent d’une plante à l’autre."],
+  risques:["Variété sensible à la striure.","Semis tardif, quand le virus est plus présent.","Sécheresse ou pluies irrégulières en début de saison.","Herbes sauvages autour du champ : beaucoup d’espèces peuvent porter le virus."],
+  prevention:["Choisir une variété résistante et une semence certifiée.","Semer tôt, dès le début de la saison.","Surveiller les plus jeunes feuilles."],
+  confondre:"La nécrose létale du maïs jaunit aussi les feuilles, mais elles sèchent depuis les bords ou la pointe.",
+  photos:["striure-echelle","striure-plante","striure-feuille","striure-feuille2"],
+  sources:[["Variétés résistantes, synthèse 2025","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12170600/"],["Le virus de la striure, article de synthèse","https://pmc.ncbi.nlm.nih.gov/articles/PMC6640477"]]},
+ azote:{genre:"Nutrition",
+  symptomes:["Les vieilles feuilles du bas jaunissent en premier.","Le jaune part de la pointe et avance en V le long du milieu.","La feuille finit par brunir et sécher.","La plante entière devient pâle."],
+  causes:["Le sol ne donne pas assez d’azote à la plante.","L’eau de pluie a pu emporter l’azote plus bas dans le sol.","Un sol noyé empêche les racines de bien se nourrir."],
+  risques:["Maïs sur la même parcelle chaque année, sans rien rendre au sol.","Sol pauvre en matière organique.","Fortes pluies ou eau qui stagne.","Beaucoup de mauvaises herbes."],
+  prevention:["Apporter du compost bien mûr.","Alterner le maïs avec le haricot.","Évacuer l’eau qui stagne.","Faire analyser le sol si possible."],
+  confondre:"Le manque de soufre jaunit surtout les jeunes feuilles. En fin de cycle, le jaunissement du bas peut être normal.",
+  photos:["azote-feuille2","azote-feuille","saine"],
+  sources:[["Reconnaître le manque d’azote, université du Nebraska","https://cropwatch.unl.edu/nitrogen-corn-n-stress-how-detect"],["Symptômes sur maïs, Yara","https://www.yara.co.uk/crop-nutrition/forage-maize/nutrient-deficiencies-maize/nitrogen-deficiency-maize/"]]}
+};
+/* Remplir après relecture, par exemple chenille:"Agronome, 27/12/2026" */
+const VALIDATION={chenille:"",striure:"",azote:""};
+const AK=["Akter et al., Data in Brief, 2026","CC BY","Bangladesh","https://doi.org/10.1016/j.dib.2026.113337"],MD=["Mduma et Laizer, Scientific Data, 2026","CC BY","Tanzanie","https://doi.org/10.1038/s41597-026-08200-4"],MU=["Malven Mushayi, Frontiers in Plant Science, 2025","CC BY","Zimbabwe","https://doi.org/10.3389/fpls.2025.1590870"],BI=["NIHEREWENIMANA Richard","CC0","Burundi","https://commons.wikimedia.org/wiki/Category:Agriculture_in_Burundi"];
+const WC="https://commons.wikimedia.org/wiki/File:";
+const PH={
+ "chenille-feuille":["Feuille trouée par la chenille",...AK],"chenille-feuille2":["Trous alignés sur une jeune feuille",...AK],
+ "chenille-crottes":["Chenille et crottes sur la tige","Ernani Zimmermann","CC BY-SA 4.0","Brésil",WC+"Lagarta_do_Cartucho_04.jpg"],
+ "chenille-larve":["La chenille vue de près","Wee Hong","CC BY-SA 4.0","lieu non précisé",WC+"Spodoptera_frugiperda_(200211-0809).jpg"],
+ "chenille-plante":["Plant attaqué au champ","Wee Hong","CC BY-SA 4.0","lieu non précisé",WC+"Zea_mays_damaged_by_Spodoptera_frugiperda_(200218-0814).jpg"],
+ "striure-echelle":["De la feuille saine, à gauche, à la feuille très atteinte, à droite",...MU],"striure-plante":["Plant entier atteint de striure",...MU],
+ "striure-feuille":["Traits clairs le long de la feuille",...MD],"striure-feuille2":["Début de striure : traits courts et coupés",...MD],"striure-feuille3":["Striure forte",...MD],
+ "azote-feuille":["Jaune et brun en V depuis la pointe",...AK],"azote-feuille2":["Jaunissement le long du milieu",...AK],"saine":["Feuille saine, pour comparer",...AK],
+ "champ-mais":["Champ de maïs",...BI],"mais-haricot":["Maïs et haricot",...BI],"fumure":["Tas de fumure",...BI],"epi":["Épi de maïs",...BI],
+ "cultivatrice":["Cultivatrice au champ","Dmerci12","CC BY-SA 4.0","Burundi",WC+"La_cultivatrice.jpg"],
+ "agricultrice":["Agricultrice, écran d’entrée","Richard Nyoni","licence Unsplash","Malawi","https://unsplash.com/photos/farmers-harvest-leafy-greens-in-the-field-HzdCcbUDCbo"],
+ "tomate":["Plant de tomate","Tom Jur","licence Unsplash","lieu non précisé","https://unsplash.com/photos/a-close-up-of-a-tomato-plant-with-green-leaves-r92epL126Bw"]};
+/* Dossiers fictifs : problème, niveau, colline, statut, semaine (1 à 4), réponses */
+const EXEMPLES=[["chenille","probable","A","attente",4,"oui,oui,oui"],["azote","possible","B","attente",4,"oui,?,oui"],[null,"inconnu","C","attente",4,"non,?,oui"],["striure","possible","A","attente",3,"oui,?,oui"],
+ ["chenille","probable","A","confirme",4,"oui,oui,?"],["chenille","probable","A","confirme",3,"oui,oui,oui"],["chenille","possible","C","photo",3,"oui,non,oui"],["azote","probable","B","confirme",3,"oui,oui,oui"],
+ ["azote","probable","B","confirme",2,"oui,oui,non"],["striure","probable","A","confirme",2,"oui,oui,oui"],["chenille","probable","B","corrige",2,"oui,oui,non"],["azote","probable","B","confirme",1,"oui,oui,oui"]
+].map(([p,niv,z,st,sem,r])=>({p,niv,zone:"Colline "+z,st,sem,rep:r.split(","),ex:1,culture:"Maïs",parcours:p||"chenille"}));
+const STATUT={attente:"En attente d’avis",confirme:"Confirmé par un agronome",corrige:"Diagnostic corrigé",photo:"Nouvelle photo demandée",local:"Pas encore envoyé"};
+/* ---------- OUTILS ---------- */
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const src=n=>IMAGES[n]||`images/${n}.jpg`;
+const im=(n,alt="")=>`<img src="${src(n)}" alt="${alt}">`;
+const ic=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const li=a=>a.map(x=>`<li>${x}</li>`).join("");
+let mem={cas:[],lues:[],entre:false,langue:"fr"};
+try{mem=Object.assign(mem,JSON.parse(localStorage.getItem("rimafreshi")||"{}"))}catch(_){}
+function garde(){try{localStorage.setItem("rimafreshi",JSON.stringify(mem))}catch(_){try{localStorage.setItem("rimafreshi",JSON.stringify(mem,(k,v)=>k==="photo"?undefined:v))}catch(_){}}}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3800)}
+const exemples=EXEMPLES.map((c,i)=>({...c,id:"e"+i}));mem.cas.forEach(c=>{c.sem??=4;c.rep??=[]});
+const tous=()=>[...mem.cas.filter(c=>c.st!=="local").map(c=>c.sim?{...c,p:null,niv:"inconnu"}:c),...exemples];
+const nomCas=c=>c.p?P[c.p].nom:c.saine?"Feuille saine":"Problème non identifié";
+const imgCas=c=>c.photo?`<img src="${c.photo}" alt="Photo envoyée">`:c.p?im(P[c.p].img,"Photo d’exemple"):im(c.culture==="Tomate"?"tomate":c.ex?"chenille-feuille2":"saine","Photo d’exemple");
+const NIV={probable:"Probable, mais pas certain",possible:"Possible, à faire confirmer",inconnu:"Non identifié"};
+
+/* probable = 2 questions clés à « oui » ; possible = une seule, sans contradiction */
+function decider(p,rep){let s=0,k=0;p.q.forEach((q,i)=>{if(rep[i]==="oui"){s+=q.poids;if(q.poids===2)k++}else if(rep[i]==="non"&&!q.neutre)s-=q.poids});return k===2?"probable":k===1&&s>=2?"possible":"inconnu"}
+
+/* ---------- ENTRÉE ---------- */
+function entree(etape){
+ const m=`<div class="marque">${`<svg class="ico"><use href="#i-logo"/></svg>`}rimaFreshi</div>`;
+ $("#entree-int").innerHTML=etape===0?`${m}<h1 tabindex="-1">Diagnostiquer avant de traiter.</h1><p>Une photo, trois questions, et des gestes sans produit chimique d’abord.</p><button class="btn jau" style="width:100%" data-a="roles">Commencer</button>`
+ :`${m}<h1 tabindex="-1">Qui êtes-vous ?</h1><p>Démonstration sans compte ni mot de passe. L’inscription viendra avec la vraie application.</p><div class="roles"><button class="btn jau" data-a="entrer" data-v="home">${ic("solutions")}Je cultive</button><button class="btn sec" data-a="entrer" data-v="agronome">${ic("agronome")}Je suis agronome</button><button class="btn sec" data-a="entrer" data-v="coop">${ic("coop")}Je gère une coopérative</button></div>`;
+ traduit($("#entree"));$("#entree").hidden=false;document.querySelector(".cadre").inert=true;document.querySelector(".top").inert=true;$("#entree h1").focus({preventScroll:true});
+}
+
+/* ---------- SCANNER ---------- */
+const neuf=()=>({etape:"photo",culture:"Maïs",photo:null,symptome:"",details:"",p:null,rep:[]});
+let d=neuf(),texte="";const jour=()=>new Date().toLocaleDateString("fr-FR");
+const ecoute=()=>`<button class="btn jau ecoute" data-a="lire">${ic("son")}Écouter</button>`;
+const pas=n=>`<div class="pas" role="img" aria-label="Étape ${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"ok":""}"></i>`).join("")}</div>`;
+function scan(){
+ const z=$("#scan");
+ if(d.etape==="photo"){
+  z.innerHTML=`${pas(1)}<h1 tabindex="-1">Photographiez la feuille malade</h1><p class="intro doux">Une feuille entière, nette, à la lumière du jour. Vous pouvez aussi continuer sans photo.</p>
+  <div class="depot">${d.photo?`<img src="${d.photo}" alt="Votre photo">`:`<svg class="ico" style="width:52px;height:52px;color:var(--foret)"><use href="#i-scan"/></svg>`}<input type="file" id="photo" accept="image/*" capture="environment"><label for="photo" class="btn ${d.photo?"sec":"pri"}" style="cursor:pointer">${d.photo?"Reprendre la photo":"Prendre une photo"}</label><input type="file" id="galerie" accept="image/*"><label for="galerie" class="btn sec" style="cursor:pointer">${d.photo?"Changer de photo":"Choisir dans la galerie"}</label><p class="petit doux">Une seule photo par analyse.</p></div>
+  <div class="champs"><label class="ch">Culture<select id="culture">${["Maïs","Haricot","Tomate","Manioc","Citronnier","Autre culture"].map(c=>`<option${c===d.culture?" selected":""}>${c}</option>`).join("")}</select></label>
+  <label class="ch">Depuis quand ? (facultatif)<input id="details" value="${esc(d.details)}" placeholder="Par exemple : une semaine"></label></div>
+  <div class="rang"><button class="btn pri large" data-a="analyser">${ic("solutions")}Analyser avec rimaFreshi</button><button class="btn sec large" data-a="suite">Comparer moi-même, en trois questions</button></div><p class="note" style="margin-top:18px">Votre photo reste sur cet appareil. L’analyse est une simulation : aucune IA n’est encore reliée à ce prototype.</p>`;
+ }else if(d.etape==="autre"){
+  z.innerHTML=`<h1 tabindex="-1">Le guide existe seulement pour le maïs</h1><p class="intro">Pour ${d.culture==="Autre culture"?"cette culture":"la culture « "+d.culture.toLowerCase()+" »"}, décrivez ce que vous voyez. Un agronome pourra vous répondre.</p>
+  ${d.photo?`<div class="compare un"><figure><img src="${d.photo}" alt="Votre photo"><figcaption>Votre photo</figcaption></figure></div>`:""}
+  <div class="champs"><label class="ch">Ce que vous voyez<select id="symptome">${["Taches sur les feuilles","Feuilles jaunissantes","Feuilles qui se recroquevillent","Présence d’insectes","Fruit abîmé","Je ne sais pas"].map(x=>`<option>${x}</option>`).join("")}</select></label></div>
+  <div class="rang"><button class="btn pri" data-a="envoi-autre">Demander un avis</button><button class="btn sec" data-a="photo">Revenir à la photo</button></div>`;
+ }else if(d.etape==="comparer"){
+  texte="Quelle feuille ressemble à la vôtre ? Des trous. Des traits clairs. Du jaune au milieu. Ou une feuille saine.";
+  z.innerHTML=`${pas(2)}<h1 tabindex="-1">Quelle feuille ressemble à la vôtre ?</h1>${ecoute()}
+  ${d.photo?`<div class="compare" style="margin-bottom:16px;max-width:300px;grid-template-columns:1fr"><figure><img src="${d.photo}" alt="Votre photo" style="aspect-ratio:16/9"><figcaption>Votre photo</figcaption></figure></div>`:""}
+  <div class="choix4">${Object.entries(P).map(([k,p])=>`<button class="photo" data-a="choix" data-v="${k}">${im(p.img)}<span>${p.choix}</span></button>`).join("")}<button class="photo" data-a="saine">${im("saine")}<span>Feuille saine</span></button></div>
+  <button class="btn sec large" data-a="inconnu">Aucune, ou je ne sais pas</button>`;
+ }else{
+  const i=d.rep.length,q=P[d.p].q[i];texte=q.t+" "+(q.a||"");
+  z.innerHTML=`${pas(3+i)}<h1 tabindex="-1">${q.t}</h1>${q.a?`<p class="aide">${q.a}</p>`:""}${ecoute()}
+  <div class="compare ${d.photo?"":"un"}">${d.photo?`<figure><img src="${d.photo}" alt="Votre photo"><figcaption>Votre photo</figcaption></figure>`:""}<figure>${im(q.img,"Photo d’exemple : "+P[d.p].nom)}<figcaption>Exemple</figcaption></figure></div>
+  <div class="rep"><button class="btn pri" data-a="rep" data-v="oui">Oui</button><button class="btn sec" data-a="rep" data-v="non">Non</button><button class="btn sec sais" data-a="rep" data-v="?">Je ne sais pas</button></div>
+  <button class="lien" style="margin-top:12px" data-a="prec">Question précédente</button>`;
+ }
+}
+function etape(x){Object.assign(d,x);try{const{photo,...l}=d;history.pushState({scan:l},"","#scan")}catch(_){}montre("scan")}
+function termine(x){
+ const c={id:"m"+Date.now(),date:new Date().toLocaleDateString("fr-FR"),culture:d.culture,details:d.details,photo:d.photo,zone:"Ma parcelle",sem:4,st:"local",rep:[...d.rep],parcours:d.p,hist:[["Diagnostic fait",jour()]],...x};
+ mem.cas.unshift(c);garde();c.sim?remplace("resultat-"+c.id):ouvre(c.id);
+}
+
+/* ---------- TRAITEMENT SIMULÉ : aucune IA, l'attente de 8 à 12 secondes est volontaire ---------- */
+/* Le logo entier, avec une copie grise posée sur chaque feuille. La copie s'efface quand la feuille s'allume. */
+const pousse=`<svg class="pousse" viewBox="0 0 512 512" aria-hidden="true"><defs><filter id="gris"><feColorMatrix type="saturate" values="0"/></filter><clipPath id="fc1"><path d="M110 186L150 188 176 205 184 240 180 250 150 248 122 225z"/></clipPath><clipPath id="fc2"><path d="M191 122L168 165 172 195 188 204 194 204 212 190 216 165z"/></clipPath><clipPath id="fc3"><path d="M272 168L270 190 245 228 205 236 200 228 203 205 225 182z"/></clipPath></defs><use href="#logo-img"/>${[1,2,3].map(i=>`<g class="f f${i}" clip-path="url(#fc${i})"><use href="#logo-img" filter="url(#gris)"/></g>`).join("")}</svg>`;
+const MSG={photo:["Analyse de l’image en cours...","Observation des symptômes visibles...","Comparaison avec notre base de connaissances agricoles...","Recherche des causes possibles...","Préparation de recommandations adaptées..."],
+ sol:["Lecture de vos mesures...","Observation des valeurs saisies...","Comparaison avec notre base de connaissances agricoles...","Recherche des causes possibles...","Préparation de recommandations adaptées..."]};
+let tache=null;
+function remplace(id){history.replaceState(null,"","#"+id);montre(id)}
+function arrete(){if(tache){clearTimeout(tache.fin);clearInterval(tache.tic);tache=null}}
+function lance(type,fin){arrete();const duree=8000+Math.random()*4000;
+ $("#toast").classList.remove("on");tache={type,duree,fin:setTimeout(()=>{arrete();fin()},duree)};history.pushState(null,"","#analyse");montre("analyse")}
+function analyse(){
+ const t=tache,m=MSG[t.type];let i=0;texte="";
+ $("#analyse").innerHTML=`<div class="trait">${pousse}<h1 tabindex="-1">${t.type==="sol"?"rimaFreshi analyse votre sol...":"rimaFreshi analyse votre culture..."}</h1><p class="msg" role="status"><span>${m[0]}</span></p>
+ <div class="jauge" role="progressbar" aria-label="Progression simulée"><i style="animation-duration:${Math.round(t.duree)}ms"></i></div>
+ <p class="note">${t.type==="sol"?"Démonstration : l’attente est simulée. Vos mesures sont comparées à des règles fixes, sans IA.":"Démonstration : le traitement est simulé. Aucune IA n’analyse votre photo."}</p><button class="lien" data-a="annuler">Annuler</button></div>`;
+ t.tic=setInterval(()=>{if(++i<m.length){$("#analyse .msg").innerHTML=`<span>${m[i]}</span>`;traduit($("#analyse .msg"))}},t.duree/m.length);
+}
+/* Résultat d'exemple : les trois fiches du maïs passent à tour de rôle, sans rapport avec la photo. */
+function finPhoto(){const k=d.culture==="Maïs"?Object.keys(P)[(mem.tour=(mem.tour??-1)+1)%3]:null;
+ termine({p:k,niv:k?"possible":"inconnu",sim:1,parcours:null,rep:[],hist:[["Diagnostic simulé",jour()]]})}
+const demo=(t,seul="")=>`<p class="demo ${seul}">${ic("alerte")}<span>${t}</span></p>`;
+function resultatSimule(c,z,envoi){
+ const p=c.p?P[c.p]:null,f=p&&FICHES[c.p],moi=vue(c.photo||"saine","Votre photo",c.photo?"Photo analysée (simulation)":"Photo non conservée"),liste=a=>`<ul class="gestes" style="margin-top:10px">${li(a)}</ul>`,
+ fin=`<div class="rang" style="margin-top:26px"><button class="btn pri" data-go="scan">Nouvelle analyse</button><button class="btn sec" data-a="retour-photo" data-v="${c.id}">Revenir à la photo</button></div>`;
+ if(!p){texte="Problème non identifié. Ne traitez pas au hasard. Demandez l’avis d’un agronome.";
+  z.innerHTML=`<div class="res"><div class="vues un">${moi}</div>${demo("Résultat de démonstration. Aucune IA n’a regardé votre photo.")}<div class="corps"><p class="doux">Problème suspecté</p><h1 tabindex="-1">Problème non identifié</h1><p>Nos fiches couvrent seulement le maïs. Pour cette culture, un agronome doit regarder la plante.</p>${ecoute()}</div><p class="verdict">${ic("alerte")}<span>Ne traitez pas au hasard.</span></p></div>${reponse(c)}<div class="rang" style="margin-top:22px">${envoi}</div>${fin}`;return}
+ texte=["Exemple de résultat, sans lien avec votre photo.","Problème suspecté : "+p.nom+".",p.type,p.verdict,"Que faire ?",...p.agir].join(" ");
+ z.innerHTML=`<div class="res"><div class="vues">${moi}${vue(p.img,p.nom,"Photo de référence")}</div>${demo("Résultat de démonstration. Aucune IA n’a regardé votre photo : ce problème est un exemple, pas un diagnostic de votre plante.")}
+ <div class="corps"><p class="doux">Problème suspecté (exemple)</p><h1 tabindex="-1">${p.nom}</h1><p>${p.type}</p>
+ <div class="conf"><h3>Niveau de confiance simulé : moyen</h3><div aria-hidden="true"><i class="ok"></i><i class="ok"></i><i></i></div><p class="petit doux">Valeur fictive. Aucun calcul n’a été fait.</p></div>${ecoute()}
+ <p style="margin-bottom:12px">Une seule photo ne suffit pas pour être sûr. Vérifiez sur la plante avant d’agir.</p><div class="rang"><button class="btn sec" data-a="verifier" data-v="${c.id}">Vérifier avec trois questions</button>${envoi}</div></div><p class="verdict">${ic("alerte")}<span>${p.verdict}</span></p></div>${reponse(c)}
+ <section class="bloc col2"><div><h2>Symptômes observés (exemple)</h2><p class="petit doux">Ces signes viennent de la fiche, pas de votre photo. Cherchez-les sur la plante.</p>${liste(f.symptomes)}</div><div><h2>Causes possibles</h2>${liste(f.causes)}<p class="note" style="margin-top:12px"><b>À ne pas confondre.</b> <span>${f.confondre}</span></p></div></section>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:10px"><h2>Solutions agricoles documentées</h2>${val(c.p)}</div><ol class="num">${li(p.agir)}</ol></section>
+ <section class="bloc">${soins(c.p)}</section>
+ <section class="bloc"><h2>Mesures préventives</h2>${liste([...f.prevention,...p.apres])}</section>
+ <section class="bloc"><h2>Comparer avec d’autres photos</h2>${galerie(f.photos)}</section>
+ <section class="bloc"><h2>Sources</h2>${refs(c.p)}</section>${fin}`;
+}
+
+/* ---------- ÉTAT DU SOL : règles fixes, à faire valider par un agronome ---------- */
+const SRC={
+ grain:["Acidité du sol et maïs, Grain SA (Afrique du Sud)","https://www.grainsa.co.za/manage-soil-acidity-with-lime"],
+ yara:["Maïs, sol et chaulage, Yara","https://www.yara.co.nz/crop-nutrition/maize/soil-and-liming/"],
+ ifdc:["Dolomie et acidité des sols au Burundi, IFDC, 2025","https://ifdc.org/2025/02/26/learning-proper-dolomite-application-to-mitigate-soil-acidity-in-burundi/"],
+ msu:["Température du sol et levée du maïs, université du Michigan","https://www.canr.msu.edu/news/soil_temperature_conditions_for_uniform_corn_germination_and_emergence"],
+ unl:["Température du sol au semis, université du Nebraska","https://extensionpubs.unl.edu/publication/g2122/na/pdf/view"],
+ cornell:["Eau du sol selon la texture, université Cornell","https://nrcca.cals.cornell.edu/soil/CA2/CA0212.1-3.php"],
+ fao:["Matière organique du sol, bulletin FAO 80","https://www.fao.org/4/a0100e/a0100e07.htm"],
+ udel:["Lire une analyse de phosphore et de potassium, université du Delaware","https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/interpreting-soil-phosphorus-and-potassium-tests/"]};
+/* Humidité en volume : [limite sèche, limite humide], d'après Cornell */
+const TYPES={sable:["Sableux",10,25,"Un sol sableux retient peu l’eau et peu de matière organique."],limon:["Limoneux",15,45,"Un sol limoneux retient bien l’eau, mais sa surface peut durcir après la pluie."],argile:["Argileux",20,55,"Un sol argileux retient beaucoup d’eau et plus de matière organique qu’un sol sableux."]};
+const NIVEAUX={faible:"Faible",moyen:"Moyen",eleve:"Élevé"};
+const LABO={mo:["Matière organique","%",100],n:["Azote (N)","mg/kg",10000],ph2:["Phosphore (P)","mg/kg",10000],k:["Potassium (K)","mg/kg",10000]};
+const NUM={ph:["pH du sol",0,14],temp:["Température du sol",-5,60],hum:["Humidité du sol",0,100],...Object.fromEntries(Object.entries(LABO).map(([k,l])=>[k+"v",[l[0],0,l[2]]]))};
+const ETAT={ok:["Normal",""],vu:["À surveiller","j"],nc:["Non interprété","g"],info:["Information","g"]};
+const DEMO_SOL={ph:"5,1",temp:"21",hum:"24",type:"limon",mo:"faible",mov:"",n:"faible",nv:"",ph2:"moyen",ph2v:"",k:"moyen",kv:""};
+const solVide=()=>({mode:"manuel",demo:false,v:{}});
+let sl=solVide(),solCourant=null;
+const nb=x=>{x=String(x??"").trim().replace(",",".");return x===""?null:/^-?\d*\.?\d+$|^-?\d+\.$/.test(x)?+x:NaN};
+const fr=x=>String(x).replace(".",",");
+function lireSol(v){
+ const r=[],a=(nom,val,etat,exp,reco=[],src=[])=>r.push({nom,val,etat,exp,reco,src}),ph=nb(v.ph),t=nb(v.temp),h=nb(v.hum),ty=TYPES[v.type];
+ if(ph!==null)ph<5.5?a("pH du sol",fr(ph),"vu","Sol acide pour le maïs. Sous 5,5, l’aluminium peut abîmer les racines et la plante se nourrit moins bien.",["Faites confirmer le pH par un laboratoire ou l’agent agricole.","Demandez à l’agent si un apport de dolomie est utile chez vous, et combien.","Apportez du compost bien mûr, jamais du fumier frais."],["grain","yara","ifdc"])
+  :ph<=7.2?a("pH du sol",fr(ph),"ok",ph<6?"Le pH est acceptable pour le maïs, mais proche de la limite acide de 5,5. À remesurer chaque année.":"Le pH est dans la zone préférée du maïs, de 6 à 7,2.",[],["yara"])
+  :a("pH du sol",fr(ph),"vu","Le pH dépasse la zone préférée du maïs, de 6 à 7,2. Certains éléments nutritifs passent moins bien dans la plante.",["N’apportez ni chaux ni dolomie sans l’avis d’un agronome.","Faites vérifier la mesure."],["yara"]);
+ if(t!==null)t<10?a("Température du sol",fr(t)+" °C","vu","Trop froid pour la germination du maïs, qui demande au moins 10 °C.",["Attendez que le sol se réchauffe avant de semer."],["msu"])
+  :t<13?a("Température du sol",fr(t)+" °C","vu","Le maïs peut germer, mais lentement. La levée est plus régulière à partir de 13 °C.",["Si possible, attendez quelques jours plus doux avant de semer."],["msu","unl"])
+  :t<=35?a("Température du sol",fr(t)+" °C","ok","La température suffit pour la germination du maïs.",[],["msu","unl"])
+  :a("Température du sol",fr(t)+" °C","vu","Valeur élevée. Nos sources ne donnent pas de limite haute précise.",["Mesurez de nouveau le matin, à la profondeur du semis.","Gardez le sol couvert."]);
+ if(h!==null)!ty?a("Humidité du sol",fr(h)+" %","nc","Le même chiffre peut être sec ou humide selon le type de sol. Indiquez le type de sol pour l’interpréter.")
+  :h<=ty[1]?a("Humidité du sol",fr(h)+" %","vu","Sol sec pour ce type de sol. Le maïs peut manquer d’eau.",["Couvrez le sol avec des restes de plantes saines.","Arrosez si c’est possible, surtout les jeunes plants."],["cornell"])
+  :h>ty[2]?a("Humidité du sol",fr(h)+" %","vu","Sol très mouillé pour ce type de sol. Les racines peuvent manquer d’air.",["Aidez l’eau à s’écouler et évitez de marcher dans le champ."],["cornell"])
+  :a("Humidité du sol",fr(h)+" %","ok","L’humidité est entre la limite sèche et la limite humide de ce type de sol.",[],["cornell"]);
+ if(ty)a("Type de sol",ty[0],"info",ty[3]+" Ce n’est ni bon ni mauvais : c’est un repère pour lire les autres mesures.",[],["cornell","fao"]);
+ const conseil={mo:["Apportez du compost bien mûr, jamais du fumier frais.","Laissez au sol les restes de plantes saines."],n:["Alternez le maïs avec le haricot.","Apportez du compost bien mûr, jamais du fumier frais."],ph2:["Montrez l’analyse à un agronome avant d’acheter un engrais."],k:["Montrez l’analyse à un agronome avant d’acheter un engrais."]};
+ const role={mo:"La matière organique nourrit le sol et l’aide à garder l’eau.",n:"L’azote fait pousser les feuilles.",ph2:"Le phosphore aide les racines.",k:"Le potassium aide la plante à résister au manque d’eau."};
+ for(const k in LABO){const l=v[k],q=nb(v[k+"v"]);if(!NIVEAUX[l]&&q===null)continue;
+  const s=[NIVEAUX[l],q===null?"":fr(q)+" "+LABO[k][1]].filter(Boolean).join(", "),src=[k==="mo"?"fao":k==="n"?null:"udel"].filter(Boolean);
+  !NIVEAUX[l]?a(LABO[k][0],s,"nc","Un chiffre seul ne suffit pas : son sens dépend de la méthode du laboratoire. Cherchez le niveau écrit sur la fiche d’analyse.",[],src)
+  :l==="faible"?a(LABO[k][0],s,"vu",role[k]+" Le laboratoire indique un niveau faible.",conseil[k],src)
+  :a(LABO[k][0],s,"ok",role[k]+(l==="eleve"?" Le niveau indiqué est élevé : inutile d’en ajouter sans avis.":" Le niveau indiqué est moyen."),[],src)}
+ return r}
+function verifieSol(){const er={};for(const k in NUM){const x=nb(sl.v[k]),[,a,b]=NUM[k];if(x!==null&&!(x>=a&&x<=b))er[k]=`Entrez un nombre entre ${a} et ${b}.`}
+ const plein=Object.keys(sl.v).some(k=>k!=="type"&&String(sl.v[k]).trim());return{er,plein}}
+const champ=(k,t,aide,ph)=>`<label class="ch" for="s-${k}"><span>${t}</span><input id="s-${k}" data-sol="${k}" inputmode="decimal" autocomplete="off" value="${esc(sl.v[k]||"")}" placeholder="${ph}" aria-describedby="a-${k} e-${k}"><span class="aid" id="a-${k}">${aide}</span><span class="err" id="e-${k}"></span></label>`;
+const options=(o,x)=>`<option value="">Je ne sais pas</option>`+Object.entries(o).map(([k,t])=>`<option value="${k}"${k===x?" selected":""}>${Array.isArray(t)?t[0]:t}</option>`).join("");
+const ligneSol=c=>{const n=lireSol(c.v).filter(x=>x.etat==="vu").length;return `<div class="ligne" style="grid-template-columns:1fr auto"><div><h3>${n?(n>1?`<span>${n}</span> points à surveiller`:"1 point à surveiller"):"Aucun point à surveiller"}</h3><p class="petit doux">${esc(c.date)}</p>${c.demo?`<span class="pill j">Données de démonstration</span>`:""}</div><button class="lien" data-go="solres-${c.id}">Revoir</button></div>`};
+function sol(){
+ texte="";const man=sl.mode==="manuel";
+ $("#sol").innerHTML=`<h1 tabindex="-1">Vérifier l’état de mon sol</h1><p class="intro doux">Entrez les mesures que vous avez. Laissez vide ce que vous ne connaissez pas.</p>
+ <div class="puces" role="group" aria-label="Mode de saisie"><button data-a="solmode" data-v="manuel" aria-pressed="${man}">Mode manuel</button><button data-a="solmode" data-v="capteurs" aria-pressed="${!man}">Mode capteurs</button></div>
+ ${man?`${sl.demo?demo("Données de démonstration. Ces valeurs sont fictives.","seul"):""}
+ <div class="solform">${champ("ph","pH du sol","De 0 à 14, mesuré dans l’eau.","Ex. : 6")}${champ("temp","Température (°C)","À la profondeur du semis.","Ex. : 20")}${champ("hum","Humidité (%)","En volume, comme l’affichent beaucoup de sondes.","Ex. : 30")}
+ <label class="ch" for="s-type"><span>Type de sol</span><select id="s-type" data-sol="type">${options(TYPES,sl.v.type)}</select><span class="aid">Il sert à interpréter l’humidité.</span></label></div>
+ <section class="bloc"><h2 style="margin-bottom:4px">Fiche du laboratoire</h2><p class="petit doux">Choisissez le niveau écrit sur la fiche. Le chiffre est facultatif.</p>
+ <div class="labo">${Object.entries(LABO).map(([k,l])=>`<div><label class="ch" for="s-${k}"><span>${l[0]}</span><select id="s-${k}" data-sol="${k}">${options(NIVEAUX,sl.v[k])}</select></label><label class="ch" for="s-${k}v"><span>Valeur (${l[1]})</span><input id="s-${k}v" data-sol="${k}v" inputmode="decimal" autocomplete="off" value="${esc(sl.v[k+"v"]||"")}" aria-label="${l[0]}, valeur en ${l[1]}" aria-describedby="e-${k}v"><span class="err" id="e-${k}v" style="color:#9B2C1A;font-size:15px"></span></label></div>`).join("")}</div></section>
+ <p id="sol-err" role="alert"></p><div class="rang"><button class="btn pri large" data-a="solanalyse">Analyser l’état du sol</button>${sl.demo||Object.values(sl.v).some(Boolean)?`<button class="btn sec" data-a="solvider">Effacer les valeurs</button>`:`<button class="btn sec" data-a="soldemo">Remplir avec un exemple</button>`}</div>`
+ :`<ul class="capteurs">${["pH du sol","Température du sol","Humidité du sol","Azote, phosphore, potassium"].map(x=>`<li><span>${x}</span><span class="pill g">Capteur non connecté</span></li>`).join("")}</ul>
+ <p class="note" style="margin-bottom:18px">Aucun capteur n’est relié à ce prototype. Cet écran est prêt pour de futurs appareils. Aucune mesure n’est inventée.</p>
+ <div class="rang"><button class="btn pri large" data-a="solmode" data-v="manuel">Saisir mes mesures</button><button class="btn sec" data-a="solanalyse">Analyser l’état du sol</button></div>`}
+ ${(mem.sols||[]).length?`<section class="bloc"><h2>Mes analyses de sol</h2>${mem.sols.slice(0,5).map(ligneSol).join("")}</section>`:""}`;
+}
+function solAnalyse(){
+ if(sl.mode!=="manuel")return toast("Capteur non connecté. Saisissez vos mesures en mode manuel.");
+ const {er,plein}=verifieSol();for(const k in NUM){$("#e-"+k).textContent=er[k]||"";$("#s-"+k).setAttribute("aria-invalid",!!er[k])}
+ const p=Object.keys(er)[0];$("#sol-err").textContent=p?"Corrigez les valeurs signalées.":plein?"":"Entrez au moins une mesure.";
+ traduit($("#sol"));if(p||!plein)return $("#s-"+(p||"ph")).focus();
+ const c={id:"s"+Date.now(),date:jour(),demo:sl.demo,v:{...sl.v}};
+ lance("sol",()=>{(mem.sols??=[]).unshift(c);garde();remplace("solres-"+c.id)})}
+function solres(){
+ const z=$("#solres"),c=(mem.sols||[]).find(x=>x.id===solCourant),b=`<div class="rang" style="margin-top:26px"><button class="btn pri" data-a="solneuf">Nouvelle analyse</button><button class="btn sec" data-a="solmodif"${c?` data-v="${c.id}"`:""}>Modifier mes mesures</button></div>`;
+ if(!c){z.innerHTML=`<h1 tabindex="-1">Aucun résultat à afficher</h1><p class="intro">Entrez d’abord vos mesures.</p><button class="btn pri" data-a="solneuf">Vérifier l’état de mon sol</button>`;return}
+ const r=lireSol(c.v),vus=r.filter(x=>x.etat==="vu"),n=r.filter(x=>x.etat==="ok"||x.etat==="vu").length,reco=[...new Set(r.flatMap(x=>x.reco))],src=[...new Set(r.flatMap(x=>x.src))],
+ noms=["pH du sol","Température du sol","Humidité du sol","Type de sol",...Object.values(LABO).map(l=>l[0])],manque=noms.filter(x=>!r.some(y=>y.nom===x)),
+ titre=vus.length?(vus.length>1?`<span>${vus.length}</span> points à surveiller`:"1 point à surveiller"):n?"Aucun point à surveiller":"Pas assez de données pour conclure";
+ texte=[c.demo?"Données de démonstration.":"",titre.replace(/<[^>]+>/g,"")+".",...vus.map(x=>x.nom+". "+x.exp),reco.length?"Recommandations. "+reco.join(" "):""].join(" ");
+ z.innerHTML=`<div class="res">${c.demo?demo("Données de démonstration. Ces valeurs sont fictives."):""}<div class="corps"><p class="doux">État du sol</p><h1 tabindex="-1">${titre}</h1><p>Lecture de vos mesures avec des règles fixes, pour le maïs. Ce n’est pas une analyse de laboratoire.</p>${ecoute()}${manque.length?`<p class="petit doux"><b>Non renseigné :</b> ${manque.map(x=>`<span>${x}</span>`).join(", ")}.</p>`:""}</div></div>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:14px"><h2>Résumé des mesures</h2>${val("")}</div><div class="mesures">${r.map(x=>`<div class="mesure"><div><h3>${x.nom}</h3><b>${x.val}</b><span class="pill ${ETAT[x.etat][1]}">${ETAT[x.etat][0]}</span></div><p>${x.exp}</p></div>`).join("")}</div></section>
+ <section class="bloc"><h2>Problèmes éventuels</h2>${vus.length?`<ul class="pbs">${vus.map(x=>`<li><b>${x.nom}</b><span>${/niveau faible/.test(x.exp)?"Niveau faible selon le laboratoire.":/^.*?\.(?= |$)/.exec(x.exp)[0]}</span></li>`).join("")}</ul>`:`<p>${n?"Les mesures données ne montrent pas de problème. Les autres points restent inconnus.":"Aucune mesure ne peut être interprétée pour l’instant."}</p>`}</section>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:10px"><h2>Recommandations</h2>${val("")}</div><ol class="num">${li(reco.length?reco:["Gardez le sol couvert et apportez du compost bien mûr.","Refaites les mesures à la prochaine saison."])}</ol></section>
+ <section class="bloc"><h2>Précautions à prendre</h2><ul class="gestes">${li(["Une seule mesure ne suffit pas : mesurez à plusieurs endroits du champ.","N’apportez ni chaux, ni dolomie, ni engrais sans dose donnée par un agronome.","Avant une dépense, faites confirmer par un laboratoire."])}</ul></section>
+ <section class="bloc"><h2>Sources</h2>${src.length?`<ul class="src">${src.map(s=>`<li><a href="${SRC[s][1]}" target="_blank" rel="noopener">${SRC[s][0]}</a></li>`).join("")}</ul>`:`<p class="petit doux">Aucune source disponible pour ces mesures.</p>`}</section>${b}`;
+}
+
+/* ---------- RÉSULTAT, FICHES ET SOLUTIONS ---------- */
+let courant=null;
+function ouvre(id){go("resultat-"+id)}
+const val=k=>VALIDATION[k]?`<span class="val ok">${ic("agronome")}<span>Relu : ${esc(VALIDATION[k])}</span></span>`:`<span class="val">${ic("alerte")}<span>À valider par un agronome</span></span>`;
+const etage=(img,alt,t,corps)=>`<div class="etage"><div>${im(img,alt)}</div><div class="pile"><h2>${t}</h2>${corps}</div></div>`;
+const vue=(s,alt,cap)=>`<figure>${s.startsWith("data:")?`<img src="${s}" alt="${alt}">`:im(s,alt)}<figcaption>${cap}</figcaption></figure>`;
+const galerie=a=>`<div class="galerie">${a.map(k=>`<figure><button data-a="zoom" data-v="${k}" aria-label="Agrandir : ${PH[k][0]}">${im(k)}</button><figcaption>${PH[k][0]}<small>${PH[k][1]}, ${PH[k][3]}. ${PH[k][2]}. <a href="${PH[k][4]}" target="_blank" rel="noopener">Source</a></small></figcaption></figure>`).join("")}</div>`;
+const preuves=(k,rep)=>`<ul class="preuves">${P[k].q.map((q,i)=>`<li><span>${q.t}</span><b class="${rep[i]==="oui"?"oui":""}">${{oui:"Oui",non:"Non"}[rep[i]]||"Ne sait pas"}</b></li>`).join("")}</ul>`;
+const quatre=k=>{const f=FICHES[k],s=(t,a)=>`<section><h3>${t}</h3><ul>${li(a)}</ul></section>`;return `<div class="quatre">${s("Symptômes à observer",f.symptomes)}${s("Causes possibles",f.causes)}${s("Facteurs de risque",f.risques)}${s("Actions préventives",f.prevention)}</div><p class="note"><b>À ne pas confondre.</b> <span>${f.confondre}</span></p>`};
+const soins=k=>{const p=P[k];return etage(k==="azote"?"fumure":"mais-haricot","Photo prise au Burundi","Pistes biologiques",`<ul class="gestes">${li(p.bio)}</ul>`)+etage("cultivatrice","Cultivatrice au Burundi","Un produit, seulement si nécessaire",`<p>${p.chim}</p><p class="doux">L’agronome vérifie l’autorisation au Burundi, l’étiquette, les protections et le délai avant récolte.</p>`)};
+const refs=k=>`<ul class="src">${FICHES[k].sources.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ul>`;
+function echelle(c){const n=c.st==="confirme"?3:{inconnu:0,possible:1,probable:2}[c.niv]||0;return `<ol class="echelle">${["Je ne sais pas","Possible","Probable","Confirmé par un agronome"].map((t,i)=>`<li class="${i<=n?"ok":""} ${i===n?"ici":""}"${i===n?' aria-current="true"':""}>${t}</li>`).join("")}</ol>`}
+const reponse=c=>["confirme","corrige","photo"].includes(c.st)?`<div class="avisag"><h3>${STATUT[c.st]}</h3>${c.com?`<p>« ${esc(c.com)} »</p>`:""}<p class="petit doux">Réponse donnée dans l’espace agronome de cette démonstration.</p></div>`:"";
+function resultat(){
+ const c=mem.cas.find(x=>x.id===courant),z=$("#resultat");if(!c){solutions();z.innerHTML=`<h1 tabindex="-1">Aucun résultat à afficher</h1><p class="intro">Commencez par scanner une plante.</p><button class="btn pri" data-go="scan">Scanner ma plante</button>`;return}
+ const envoi=c.st==="local"?`<button class="btn jau" data-a="envoyer">Demander l’avis d’un agronome</button>`:c.st==="attente"?`<span class="val">${STATUT.attente}</span>`:"",p=c.p?P[c.p]:null,moi=c.photo?vue(c.photo,"Votre photo","Votre photo"):"";
+ if(c.sim)return resultatSimule(c,z,envoi);
+ if(c.saine){texte="Aucun signe visible. Aucun traitement n’est utile. Continuez à surveiller.";
+  z.innerHTML=`<div class="res"><div class="vues ${moi?"":"un"}">${moi}${vue("saine","Feuille de maïs saine","Feuille saine")}</div><div class="corps"><h1 tabindex="-1">Aucun signe visible</h1><p>Votre feuille ressemble à une feuille saine. Aucun traitement n’est utile. Revenez voir le champ deux fois par semaine.</p>${ecoute()}<div class="rang"><button class="btn pri" data-a="lecon" data-v="observer">Apprendre à observer</button><button class="btn sec" data-go="scan">Scanner une autre plante</button></div></div></div>`;return}
+ if(!p){const g=["Gardez une feuille malade, ou prenez une photo.","Notez depuis quand le problème est là et combien de plants sont touchés.","Montrez-les à un agronome ou à l’agent de la coopérative."];texte="Je ne sais pas. Ne traitez pas au hasard. "+g.join(" ");
+  z.innerHTML=`<div class="res">${moi?`<div class="vues un">${moi}</div>`:""}<div class="corps"><h1 tabindex="-1">${c.culture==="Maïs"?"Je ne sais pas":"Un agronome doit regarder"}</h1><p>Les réponses ne suffisent pas pour nommer le problème.</p>${echelle(c)}${ecoute()}</div><p class="verdict">${ic("alerte")}<span>Ne traitez pas au hasard.</span></p></div>${reponse(c)}
+  <section class="bloc col2"><div><h2>Ce que vous pouvez faire</h2><ul class="gestes" style="margin-top:10px">${li(g)}</ul></div>${c.parcours&&c.rep.length?`<div><h2 style="margin-bottom:10px">Vos réponses</h2>${preuves(c.parcours,c.rep)}</div>`:""}</section><div class="rang" style="margin-top:22px">${envoi}<button class="btn sec" data-go="scan">Recommencer</button></div>`;return}
+ texte=[p.nom+".",NIV[c.niv]+".",p.type,p.verdict,"À faire maintenant.",...p.agir].join(" ");
+ z.innerHTML=`<div class="res"><div class="vues ${moi?"":"un"}">${moi}${vue(p.img,p.nom,"Photo de référence")}</div><div class="corps"><span class="pill">${FICHES[c.p].genre}</span><h1 tabindex="-1">${p.nom}</h1><p>${p.type}</p>${echelle(c)}<p class="petit doux">${c.avis?"Résultat donné dans l’espace agronome de cette démonstration.":"Résultat tiré de vos réponses. Aucune IA n’a analysé la photo."}</p>${ecoute()}</div><p class="verdict">${ic("alerte")}<span>${p.verdict}</span></p></div>${reponse(c)}
+ <section class="bloc col2"><div><div class="rang" style="align-items:center;margin-bottom:10px"><h2>À faire maintenant</h2>${val(c.p)}</div><ol class="num">${li(p.agir)}</ol><div class="rang" style="margin-top:18px">${envoi}</div></div>${c.avis?"":`<div><h2 style="margin-bottom:10px">Pourquoi ce résultat ?</h2>${preuves(c.p,c.rep||[])}</div>`}</section>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:14px"><h2>Comprendre le problème</h2>${val(c.p)}</div>${quatre(c.p)}</section>
+ <section class="bloc"><h2>Comparer avec d’autres photos</h2>${galerie(FICHES[c.p].photos)}</section>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:14px"><h2>Aller plus loin</h2>${val(c.p)}</div>${soins(c.p)}</section>
+ <section class="bloc"><h2>Sources</h2>${refs(c.p)}</section>
+ <div class="rang" style="margin-top:24px"><button class="btn sec" data-go="scan">Scanner une autre plante</button></div>`;
+}
+let ficheK="chenille";
+function fiche(){const k=ficheK,p=P[k];$("#fiche").innerHTML=`<div class="res"><div class="vues un">${vue(p.img,p.nom,PH[p.img][0])}</div><div class="corps"><span class="pill">${FICHES[k].genre}</span><h1 tabindex="-1">${p.nom}</h1><p style="margin-bottom:12px">${p.type}</p>${val(k)}</div><p class="verdict">${ic("alerte")}<span>${p.verdict}</span></p></div>
+ <section class="bloc"><h2 style="margin-bottom:14px">Comprendre le problème</h2>${quatre(k)}</section><section class="bloc"><div class="rang" style="align-items:center;margin-bottom:10px"><h2>À faire dès les premiers signes</h2>${val(k)}</div><ol class="num">${li(p.agir)}</ol></section>
+ <section class="bloc"><h2>Photos de référence</h2>${galerie(FICHES[k].photos)}</section><section class="bloc">${soins(k)}</section><section class="bloc"><h2>Sources</h2>${refs(k)}</section>
+ <div class="rang" style="margin-top:24px"><button class="btn pri" data-a="direct" data-v="${k}">Vérifier sur ma plante</button><button class="btn sec" data-go="solutions">Voir les autres problèmes</button></div>`}
+function solutions(){texte="";$("#solutions").innerHTML=`<h1 tabindex="-1">Prévenir d’abord, traiter en dernier</h1><p class="intro doux">Ouvrez une fiche pour connaître les symptômes, les causes, les risques et la prévention.</p>
+ <div class="fiches">${Object.entries(P).map(([k,p])=>`<button class="photo" data-go="fiche-${k}">${im(p.img)}<span>${p.nom}</span></button>`).join("")}</div>
+ <section class="bloc"><div class="rang" style="align-items:center;margin-bottom:14px"><h2>Pour tout le champ</h2>${val("")}</div>
+ ${etage("champ-mais","Champ de maïs au Burundi","1. Prévenir",`<ul class="gestes">${li(["Visitez le champ deux fois par semaine et regardez sous les feuilles.","Évitez que l’eau reste longtemps au pied des plantes.","Gardez un sol vivant : compost mûr, sol couvert, cultures alternées."])}</ul>`)}
+ ${etage("mais-haricot","Maïs et haricot associés","2. Agir sans produit chimique",`<ul class="gestes">${li(["Identifiez d’abord l’insecte ou la maladie.","Protégez les insectes utiles.","Choisissez une méthode biologique avec un spécialiste."])}</ul>`)}
+ ${etage("cultivatrice","Cultivatrice au Burundi","3. Un traitement, seulement si nécessaire",`<p>Un professionnel doit confirmer le problème, puis vérifier l’autorisation locale, l’étiquette, les protections et le délai avant récolte. N’improvisez jamais un dosage.</p>`)}</section>
+ <button class="btn pri large" data-go="scan">Scanner ma plante</button>`}
+
+/* ---------- AUTRES PAGES ---------- */
+const ligne=c=>`<div class="ligne">${imgCas(c)}<div><h3>${nomCas(c)}</h3><p class="petit doux">${esc(c.culture)}, ${esc(c.date)}. ${c.saine||c.sim&&c.st==="local"?"":STATUT[c.st]+"."}</p>${c.sim?`<span class="pill j">Exemple simulé</span>`:""}</div><button class="lien" data-a="ouvrir" data-v="${c.id}">Revoir</button></div>`;
+const vide=`<p class="doux">Rien pour l’instant. Votre premier diagnostic apparaîtra ici.</p>`;
+function home(){$("#acces").innerHTML=Object.entries(P).map(([k,p])=>`<button class="photo" data-a="direct" data-v="${k}">${im(p.img)}<span>${p.choix}</span></button>`).join("");$("#recents").innerHTML=mem.cas.slice(0,3).map(ligne).join("")||vide}
+function learn(){$("#lecons").innerHTML=LECONS.map(l=>`<button class="lecon" data-a="lecon" data-v="${l.id}">${im(l.img)}<h3>${l.t}</h3><p class="doux">${l.r}</p>${mem.lues.includes(l.id)?`<span class="pill">Leçon lue</span>`:""}</button>`).join("")}
+function profile(){$("#profile").innerHTML=`<h1 tabindex="-1">Mon espace</h1><p class="intro doux">Compte de démonstration. Vos essais restent sur cet appareil.</p>
+ <div class="chiffres"><div><b>${mem.cas.length}</b><span>diagnostics faits</span></div><div><b>${mem.cas.filter(c=>c.st!=="local").length}</b><span>avis demandés</span></div><div><b>${mem.lues.length}/${LECONS.length}</b><span>leçons lues</span></div></div>
+ <section class="bloc"><h2>Historique</h2>${mem.cas.map(ligne).join("")||vide}</section>
+ <section class="bloc"><h2>Changer d’espace</h2><div class="compte"><button data-go="agronome">${ic("agronome")}<span><b>Espace agronome</b><br><span class="doux petit">Vérifier les diagnostics reçus</span></span></button><button data-go="coop">${ic("coop")}<span><b>Espace coopérative</b><br><span class="doux petit">Voir les problèmes par colline</span></span></button></div></section>
+ <section class="bloc rang"><button class="btn sec" data-a="accueil">Revoir l’écran d’entrée</button><button class="btn sec" data-a="raz">Effacer mes essais</button></section>`}
+let filtre="attente",dos=null,colline="";
+const semaine=n=>n===4?"Cette semaine":`Il y a ${4-n} semaine${n<3?"s":""}`;
+function agronome(){
+ const t=tous(),F={attente:c=>c.st==="attente",traite:c=>c.st!=="attente",tous:()=>1},N={attente:"À examiner",traite:"Traités",tous:"Tous"},l=t.filter(F[filtre]).sort((a,b)=>b.sem-a.sem);
+ const n=t.filter(F.attente).length,large=matchMedia("(min-width:861px)").matches,c=t.find(x=>x.id===dos)||(large?l[0]:null);
+ $("#agronome").innerHTML=`<div class="${c&&dos?"ouvre":""}"><h1 tabindex="-1">${n?n+(n>1?" dossiers à examiner":" dossier à examiner"):"Tous les dossiers sont traités"}</h1><p class="intro doux">Démonstration : les dossiers marqués « exemple » sont fictifs. Vos propres demandes arrivent ici, sur le même appareil.</p>
+ <div class="puces">${Object.keys(F).map(k=>`<button data-a="filtre" data-v="${k}" aria-pressed="${k===filtre}"><span>${N[k]}</span> (${t.filter(F[k]).length})</button>`).join("")}</div>
+ <div class="poste ${c&&dos?"ouvert":""}"><div class="file">${l.map(x=>`<button data-a="dossier" data-v="${x.id}"${c&&x.id===c.id?' aria-current="true"':""}>${imgCas(x)}<span><b>${nomCas(x)}</b><span class="petit doux">${esc(x.zone)}, ${semaine(x.sem).toLowerCase()}</span><br><span class="petit">${x.st==="attente"?NIV[x.niv]:STATUT[x.st]}</span></span></button>`).join("")||`<p class="doux">Aucun dossier ici.</p>`}</div>${c?detail(c):""}</div></div>`}
+function detail(c){const k=c.p||c.parcours,att=c.st==="attente";return `<article class="dossier"><button class="lien retour" data-a="dossier" data-v="">Retour à la liste</button>
+ <div class="rang" style="align-items:center;margin-bottom:12px"><h2>${nomCas(c)}</h2>${c.ex?`<span class="pill j">Exemple fictif</span>`:""}<span class="pill">${STATUT[c.st]}</span></div>
+ <div class="compare ${k?"":"un"}"><figure>${imgCas(c)}<figcaption>${c.photo?"Photo reçue":"Photo d’exemple"}</figcaption></figure>${k?`<figure>${im(FICHES[k].photos[1])}<figcaption>Référence</figcaption></figure>`:""}</div>
+ <dl><dt>Culture</dt><dd>${esc(c.culture)}</dd><dt>Lieu</dt><dd>${esc(c.zone)}</dd><dt>Reçu</dt><dd>${semaine(c.sem)}</dd><dt>Niveau proposé</dt><dd>${NIV[c.niv]}</dd>${c.symptome?`<dt>Symptôme décrit</dt><dd>${esc(c.symptome)}</dd>`:""}${c.details?`<dt>Depuis</dt><dd>${esc(c.details)}</dd>`:""}</dl>
+ ${c.parcours&&c.rep&&c.rep.length?`<h3>Réponses de l’agriculteur</h3>${preuves(c.parcours,c.rep)}`:""}
+ ${att?`<h3><label for="com">Votre message à l’agriculteur</label></h3><textarea id="com" maxlength="400" placeholder="Ce que vous avez vu et ce que vous conseillez"></textarea>
+ <label class="ch" style="margin:14px 0">Votre diagnostic<select id="diag">${c.p?"":`<option value="">Problème non identifié</option>`}${Object.entries(P).map(([q,x])=>`<option value="${q}"${q===c.p?" selected":""}>${x.nom}</option>`).join("")}<option value="autre">Autre problème</option></select></label>
+ <div class="rang"><button class="btn pri" data-a="avis" data-id="${c.id}" data-v="valider">Envoyer mon avis</button><button class="btn sec" data-a="avis" data-id="${c.id}" data-v="photo">Demander une photo</button></div>`:`<h3>Avis donné</h3><p>${c.com?`« ${esc(c.com)} »`:STATUT[c.st]}</p>`}
+ <h3>Suivi du dossier</h3><ul class="fil">${(c.hist||[["Dossier reçu",semaine(c.sem)],...(att?[]:[[STATUT[c.st],"exemple fictif"]])]).map(h=>`<li>${h[0]}, <span class="doux">${h[1]}</span></li>`).join("")}</ul></article>`}
+function coop(){
+ const T=tous(),zs=[...new Set(T.map(c=>c.zone))].sort(),t=T.filter(c=>!colline||c.zone===colline),n=(a,k)=>a.filter(c=>k==="autre"?!c.p:c.p===k).length,ks=[...Object.keys(P),"autre"],nk=k=>k==="autre"?"Non identifié":P[k].nom;
+ const paires=zs.flatMap(z=>Object.keys(P).map(k=>[z,k,n(t.filter(c=>c.zone===z),k)])).sort((a,b)=>b[2]-a[2]),[pz,pk,pn]=paires[0],bar=ks.map(k=>[k,n(t,k)]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...bar.map(b=>b[1]));
+ const sem=[1,2,3,4].map(s=>t.filter(c=>c.sem===s).length),ms=Math.max(1,...sem),cel=Math.max(1,...zs.flatMap(z=>ks.map(k=>n(T.filter(c=>c.zone===z),k)))),L={chenille:"observer",striure:"distinguer",azote:"fumure"};
+ $("#coop").innerHTML=`<h1 tabindex="-1">Où aider les membres en premier ?</h1><p class="intro doux">Démonstration : ${exemples.length} dossiers fictifs, plus les demandes faites sur cet appareil.</p>
+ <div class="puces"><button data-a="colline" data-v="" aria-pressed="${!colline}">Toutes les collines</button>${zs.map(z=>`<button data-a="colline" data-v="${esc(z)}" aria-pressed="${z===colline}">${esc(z)}</button>`).join("")}</div>
+ ${pn?`<div class="prio">${im(P[pk].img)}<div><h2>${esc(pz)} : ${P[pk].nom}</h2><p>${pn} dossier${pn>1?"s":""} sur ${t.length}. ${P[pk].verdict}</p><div class="rang"><button class="btn jau" data-a="lecon" data-v="${L[pk]}">Voir la leçon à proposer</button></div></div></div>`:""}
+ <div class="chiffres"><div><b>${t.length}</b><span>dossiers reçus</span></div><div><b>${t.filter(c=>c.st==="attente").length}</b><span>en attente d’avis</span></div><div><b>${t.filter(c=>c.st==="confirme").length}</b><span>confirmés</span></div></div>
+ <section class="bloc col2"><div class="pan"><h2>Problèmes signalés</h2><div class="barres">${bar.map(([k,v])=>`<div class="barre" title="${nk(k)} : ${v}"><span>${nk(k)}</span><div><i style="width:${v/mx*82}%"></i><b>${v}</b></div></div>`).join("")}</div></div>
+ <div class="pan"><h2>Dossiers par semaine</h2><div class="sem">${sem.map((v,i)=>`<div title="${semaine(i+1)} : ${v}">${v}<i style="height:${v/ms*82}%"></i></div>`).join("")}</div><div class="semx"><span>Il y a 3 sem.</span><span>2 sem.</span><span>1 sem.</span><span>Cette sem.</span></div></div></section>
+ <section class="bloc"><h2>Par colline</h2><div class="tab" tabindex="0" role="region" aria-label="Dossiers par colline"><table><thead><tr><th>Lieu</th>${["Chenille","Striure","Azote","Non identifié"].map(x=>`<th class="n">${x}</th>`).join("")}</tr></thead><tbody>${zs.map(z=>`<tr><th>${esc(z)}</th>${ks.map(k=>{const v=n(T.filter(c=>c.zone===z),k);return `<td class="n" style="background:rgba(120,184,121,${(v/cel*.6).toFixed(2)})">${v}</td>`}).join("")}</tr>`).join("")}</tbody></table></div><p class="petit doux" style="margin-top:8px">Plus la case est verte, plus il y a de dossiers.</p></section>
+ <section class="bloc rang"><button class="btn pri" data-go="agronome">Voir les dossiers en attente</button><button class="btn sec" data-go="learn">Choisir une formation</button></section>`}
+function lecon(id){const l=LECONS.find(x=>x.id===id),D=$("#dlg");D.innerHTML=`${im(l.img)}<div class="int"><h2 style="font-size:26px">${l.t}</h2><p class="doux" style="margin:4px 0 14px">${l.r}</p><ol class="num">${li(l.e)}</ol><div class="rang" style="margin-top:16px"><button class="btn pri" data-a="lue" data-v="${id}">J’ai lu cette leçon</button><button class="btn sec" data-a="fermer">Fermer</button></div></div>`;D.showModal();D.scrollTop=0;traduit(D)}
+
+/* ---------- NAVIGATION ---------- */
+const PAGES={home,scan,analyse,sol,solres,resultat,fiche,solutions,learn,profile,agronome,coop};
+function montre(id){
+ stop();if(id!=="analyse")arrete();else if(!tache){id="scan";history.replaceState(null,"","#scan")}
+ const m=/^(resultat|fiche|solres)-(.+)$/.exec(id);if(m){id=m[1];if(id==="fiche"){if(P[m[2]])ficheK=m[2]}else if(id==="solres")solCourant=m[2];else courant=m[2]}if(!PAGES[id])id="home";PAGES[id]();
+ document.body.classList.toggle("action",id==="scan"&&d.etape==="question");const actif={resultat:"scan",fiche:"solutions",solres:"sol",analyse:tache&&tache.type==="sol"?"sol":"scan"}[id]||id;
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.dataset.go===actif?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ traduit();scrollTo(0,0);if($("#entree").hidden){const h=$("#"+id+" h1");if(h)h.focus({preventScroll:true})}
+}
+function go(id){if(location.hash==="#"+id)montre(id);else location.hash=id}
+addEventListener("popstate",e=>{if(location.hash==="#scan"){if(e.state&&e.state.scan)Object.assign(d,e.state.scan);else d.etape="photo";montre("scan")}});
+addEventListener("hashchange",()=>{if(location.hash!=="#scan"||!$("#scan").classList.contains("on"))montre(location.hash.slice(1))});
+/* LANGUES : un seul dictionnaire, textes_kirundi.js. Sans traduction, le texte reste en français. * = non vérifié. */
+const K=typeof KIRUNDI==="object"?KIRUNDI:{};
+function traduit(racine=document.body){
+ const w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),rn=mem.langue==="rn";let x;
+ while(x=w.nextNode()){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(x.parentNode.tagName)||x.parentNode.closest("#langue,[data-brut]"))continue;
+  const fr=x.fr||x.data.trim(),k=rn&&K[fr],e=x.parentNode;
+  if(k&&k.t){x.fr=fr;x.data=k.t+(k.ok||e.closest("nav")?"":" *");e.lang="rn";e.classList.toggle("nv",!k.ok)}else if(x.fr){x.data=x.fr;e.removeAttribute("lang");e.classList.remove("nv")}}
+ const v=Object.values(K),f=v.filter(k=>k.t).length,o=v.filter(k=>k.t&&k.ok).length;
+ $("#bande").hidden=!rn;$("#bande-t").textContent=`Kirundi en préparation : ${f} texte${f>1?"s":""} sur ${v.length} traduits, ${o} vérifié${o>1?"s":""}. Le reste est en français. Les mots soulignés en pointillés sont à vérifier.`}
+function langue(v){mem.langue=v;garde();$("#langue").value=v;document.documentElement.lang="fr";traduit()}
+$("#langue").addEventListener("change",e=>langue(e.target.value));
+function traductions(){$("#dlg").innerHTML=`<div class="int" data-brut><h2>Textes en kirundi</h2><p style="margin:8px 0 14px">Les mots viennent de la première version du prototype. Un locuteur doit les vérifier. Pour en ajouter, remplissez le fichier textes_kirundi.js.</p><div class="tab mots"><table style="min-width:0"><thead><tr><th>Français</th><th>Kirundi</th><th>État</th></tr></thead><tbody>${Object.entries(K).filter(([,k])=>k.t).map(([f,k])=>`<tr><td>${esc(f)}</td><td lang="rn">${esc(k.t)}</td><td>${k.ok?"Vérifié":"À vérifier"}</td></tr>`).join("")}</tbody></table></div><div class="rang" style="margin-top:16px"><button class="btn sec" data-a="fermer">Fermer</button></div></div>`;$("#dlg").showModal()}
+
+function stop(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+function lire(){stop();if(!("speechSynthesis" in window))return toast("Cet appareil ne peut pas lire à voix haute.");
+ const vs=speechSynthesis.getVoices(),v=vs.filter(a=>/^fr/i.test(a.lang)).sort((a,b)=>b.localService-a.localService)[0];
+ if(vs.length&&!v)return toast("Aucune voix française n’est installée sur cet appareil.");
+ const u=new SpeechSynthesisUtterance(texte);u.lang="fr-FR";u.rate=.9;if(v)u.voice=v;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error))toast("La lecture n’a pas marché. Vérifiez la voix française de l’appareil.")};speechSynthesis.speak(u)}
+
+document.addEventListener("change",e=>{
+ if(e.target.id==="culture")d.culture=e.target.value;if(e.target.dataset.sol)sl.v[e.target.dataset.sol]=e.target.value;
+ if(/^(photo|galerie)$/.test(e.target.id)&&e.target.files.length>1){e.target.value="";return toast("Une seule photo à la fois. Choisissez la plus nette.")}
+ if((e.target.id==="photo"||e.target.id==="galerie")&&e.target.files[0]){
+  d.details=$("#details").value;const u=URL.createObjectURL(e.target.files[0]),i=new Image();
+  i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);d.photo=c.toDataURL("image/jpeg",.75);URL.revokeObjectURL(u);if(location.hash==="#scan")scan()};
+  i.onerror=()=>toast("Cette image ne s’ouvre pas. Essayez une photo JPG ou PNG.");i.src=u}
+});
+document.addEventListener("input",e=>{if(e.target.id==="details")d.details=e.target.value;if(e.target.dataset.sol)sl.v[e.target.dataset.sol]=e.target.value});
+document.addEventListener("click",ev=>{
+ const g=ev.target.closest("[data-go]");if(g){if(g.dataset.go==="scan")d=neuf();return go(g.dataset.go)}
+ const b=ev.target.closest("[data-a]");if(!b)return;const v=b.dataset.v;
+ ({roles:()=>entree(1),
+  entrer(){mem.entre=true;garde();$("#entree").hidden=true;$(".cadre").inert=false;$(".top").inert=false;go(v)},
+  accueil:()=>entree(0),lire,
+  photo:()=>etape({etape:"photo"}),
+  suite:()=>etape({etape:d.culture==="Maïs"?"comparer":"autre"}),
+  analyser(){if(!d.photo)return toast("Choisissez d’abord une photo.");lance("photo",finPhoto)},
+  annuler(){const s=tache&&tache.type==="sol";arrete();remplace(s?"sol":"scan")},
+  "retour-photo"(){const c=mem.cas.find(c=>c.id===v);d={...neuf(),photo:c.photo||null,culture:c.culture,details:c.details||""};etape({etape:"photo"})},
+  verifier(){const c=mem.cas.find(c=>c.id===v);d={...neuf(),photo:c.photo||null,culture:c.culture,details:c.details||""};etape({etape:"comparer"})},
+  solmode(){sl.mode=v;sol();traduit($("#sol"));$(`[data-a=solmode][data-v=${v}]`).focus()},
+  soldemo(){sl={mode:"manuel",demo:true,v:{...DEMO_SOL}};montre("sol")},solvider(){sl=solVide();montre("sol")},
+  solanalyse:()=>solAnalyse(),solneuf(){sl=solVide();go("sol")},
+  solmodif(){const c=(mem.sols||[]).find(c=>c.id===v);sl=c?{mode:"manuel",demo:c.demo,v:{...c.v}}:solVide();go("sol")},
+  direct(){d=neuf();etape({etape:"question",p:v,rep:[]})},
+  choix:()=>etape({etape:"question",p:v,rep:[]}),
+  saine:()=>termine({saine:1,niv:"saine"}),
+  inconnu:()=>termine({p:null,niv:"inconnu"}),
+  rep(){const rep=[...d.rep,v];if(rep.length<3)return etape({rep});const niv=decider(P[d.p],rep);termine({p:niv==="inconnu"?null:d.p,niv})},
+  prec(){d.rep.length?etape({rep:d.rep.slice(0,-1)}):etape({etape:"comparer",p:null})},
+  "envoi-autre"(){const s=$("#symptome").value;termine({p:null,niv:"inconnu",symptome:s,st:"attente",parcours:null,rep:[],hist:[["Avis demandé",jour()]]});toast("Demande ajoutée à l’espace agronome de cette démonstration.")},
+  envoyer(){const c=mem.cas.find(c=>c.id===courant);c.st="attente";(c.hist??=[]).push(["Avis demandé",jour()]);garde();montre("resultat");toast("Demande ajoutée à l’espace agronome de cette démonstration.")},
+  ouvrir:()=>ouvre(v),traductions,
+  zoom(){const p=PH[v];$("#dlg").innerHTML=`<img src="${src(v)}" alt="${p[0]}" style="aspect-ratio:auto;max-height:62vh;object-fit:contain;background:#26332B"><div class="int"><h2>${p[0]}</h2><p class="petit" style="margin:6px 0 14px">${p[1]}, ${p[3]}. ${p[2]}. <a href="${p[4]}" target="_blank" rel="noopener">Source</a></p><button class="btn sec" data-a="fermer">Fermer</button></div>`;$("#dlg").showModal();traduit($("#dlg"))},
+  filtre(){filtre=v;dos=null;montre("agronome")},dossier(){dos=v||null;montre("agronome")},colline(){colline=v;const y=scrollY;montre("coop");scrollTo(0,y)},
+  avis(){const c=[...mem.cas,...exemples].find(c=>c.id===b.dataset.id);c.com=$("#com").value.trim();if(v==="photo")c.st="photo";else{const q=$("#diag").value;if(!q)return toast("Choisissez d’abord un diagnostic.");if(q==="autre"){if(!c.com)return toast("Expliquez le problème dans votre message.");c.p=null;c.niv="inconnu";c.st="corrige"}else{c.st=q===c.p?"confirme":"corrige";c.p=q;if(c.niv==="inconnu")c.niv="possible"}if(c.sim){if(c.p)c.st="confirme";delete c.sim;c.avis=1}}
+   (c.hist??=[["Dossier reçu",semaine(c.sem)]]).push([STATUT[c.st],jour()]);garde();filtre="tous";dos=c.id;montre("agronome");toast("Avis enregistré dans cette démonstration.")},
+  lecon:()=>lecon(v),
+  lue(){if(!mem.lues.includes(v))mem.lues.push(v);garde();$("#dlg").close();montre(location.hash.slice(1))},
+  fermer:()=>$("#dlg").close(),
+  credits(){$("#dlg").innerHTML=`<div class="int"><h2>Crédits des photos</h2><ul style="margin:14px 0">${Object.values(PH).map(c=>`<li style="padding:10px 0;border-top:1px solid var(--ligne)"><b>${c[0]}</b><br><span class="petit">${c[1]}, ${c[3]}. ${c[2]}.</span> <a class="petit" href="${c[4]}" target="_blank" rel="noopener">Source</a></li>`).join("")}</ul><button class="btn sec" data-a="fermer">Fermer</button></div>`;$("#dlg").showModal()},
+  raz(){mem.cas=[];mem.sols=[];delete mem.tour;sl=solVide();mem.lues=[];courant=null;garde();montre("profile");toast("Vos essais sont effacés.")}
+ })[b.dataset.a]?.();
+});
+document.querySelectorAll("[data-img]").forEach(e=>e.src=src(e.dataset.img));
+langue(mem.langue);
+if(!mem.entre)entree(0);else $("#entree").hidden=true;
+montre(location.hash.slice(1)||"home");
+if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.href)&&!Object.keys(IMAGES).length)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
